@@ -189,14 +189,25 @@ input[type=range] { width: 100%; height: 4px; accent-color: var(--cyan); cursor:
 .view-presets button:hover { background: rgba(255, 47, 208, .2); box-shadow: 0 0 14px rgba(255, 47, 208, .35); transform: translateY(-1px); }
 
 .msr { font-family: 'Material Symbols Rounded'; font-weight: normal; font-style: normal; font-size: 1.35em; line-height: 1; letter-spacing: normal; text-transform: none; white-space: nowrap; direction: ltr; display: inline-block; vertical-align: -.28em; -webkit-font-smoothing: antialiased; font-feature-settings: 'liga'; }
-.upload-icon.msr { font-size: 19px; vertical-align: 0; }
+.upload-icon.msr { display: grid; font-size: 19px; vertical-align: 0; }
 .icon-button .msr { font-size: 20px; vertical-align: 0; }
-.option-check.msr { font-size: 17px; }
-.image-swatch.msr { font-size: 14px; vertical-align: 0; }
+.option-check.msr { display: none; font-size: 17px; }
+.background-option.active .option-check.msr { display: block; }
+.image-swatch.msr { display: grid; font-size: 14px; vertical-align: 0; }
 .device-card-icon.msr { font-size: 20px; color: var(--cyan); }
 .remove-device.msr { font-size: 17px; }
 .preview-label .msr { font-size: 11px; vertical-align: -1px; }
 .privacy-note .msr { color: var(--pink); font-size: 13px; margin-right: 4px; vertical-align: -2px; }
+
+.advanced { margin-top: 10px; border: 1px solid var(--line); border-radius: 11px; background: rgba(255, 255, 255, .025); }
+.advanced > summary { display: flex; align-items: center; gap: 6px; padding: 10px 12px; color: var(--muted); font-size: 11px; font-weight: 600; cursor: pointer; list-style: none; }
+.advanced > summary::-webkit-details-marker { display: none; }
+.advanced > summary::before { content: 'tune'; font-family: 'Material Symbols Rounded'; font-size: 16px; color: var(--cyan); }
+.advanced > summary::after { content: 'expand_more'; margin-left: auto; font-family: 'Material Symbols Rounded'; font-size: 18px; transition: transform .2s; }
+.advanced[open] > summary::after { transform: rotate(180deg); }
+.advanced[open] > summary { color: var(--ink); }
+.advanced > :not(summary) { margin-left: 12px; margin-right: 12px; }
+.advanced > :last-child { margin-bottom: 12px; }
 
 </style>
   </head>
@@ -295,45 +306,49 @@ input[type=range] { width: 100%; height: 4px; accent-color: var(--cyan); cursor:
               <button type="button" data-view="back"><span class="msr" aria-hidden="true">airline_seat_flat</span> Lay back</button>
               <button type="button" data-view="hero"><span class="msr" aria-hidden="true">auto_awesome</span> Hero</button>
             </div>
-            <label class="range-row">
-              <span>Depth <output id="depthValue">0</output></span>
-              <input id="depthRange" type="range" min="0" max="100" value="0" />
-            </label>
-            <label class="range-row">
-              <span>Turn left / right <output id="tiltValue">0°</output></span>
-              <input id="tiltRange" type="range" min="-60" max="60" value="0" />
-            </label>
-            <label class="range-row">
-              <span>Tilt back / forward <output id="pitchValue">0°</output></span>
-              <input id="pitchRange" type="range" min="-50" max="50" value="0" />
-            </label>
-            <label class="range-row">
-              <span>Perspective <output id="perspValue">50</output></span>
-              <input id="perspRange" type="range" min="0" max="100" value="50" />
-            </label>
-            <label class="range-row">
-              <span>Scale <output id="scaleValue">100%</output></span>
-              <input id="scaleRange" type="range" min="40" max="150" value="100" />
-            </label>
-            <label class="range-row">
-              <span>Spin <output id="rotationValue">0°</output></span>
-              <input id="rotationRange" type="range" min="-30" max="30" value="0" />
-            </label>
-            <label class="range-row">
-              <span>Horizontal position <output id="positionXValue">0%</output></span>
-              <input id="positionXRange" type="range" min="-60" max="60" value="0" />
-            </label>
-            <label class="range-row">
-              <span>Vertical position <output id="positionYValue">0%</output></span>
-              <input id="positionYRange" type="range" min="-60" max="60" value="0" />
-            </label>
+            <details class="advanced">
+              <summary>Fine-tune depth, angles, size &amp; position</summary>
+              <label class="range-row">
+                <span>Depth <output id="depthValue">0</output></span>
+                <input id="depthRange" type="range" min="0" max="100" value="0" />
+              </label>
+              <label class="range-row">
+                <span>Turn left / right <output id="tiltValue">0°</output></span>
+                <input id="tiltRange" type="range" min="-60" max="60" value="0" />
+              </label>
+              <label class="range-row">
+                <span>Tilt back / forward <output id="pitchValue">0°</output></span>
+                <input id="pitchRange" type="range" min="-50" max="50" value="0" />
+              </label>
+              <label class="range-row">
+                <span>Perspective <output id="perspValue">50</output></span>
+                <input id="perspRange" type="range" min="0" max="100" value="50" />
+              </label>
+              <label class="range-row">
+                <span>Scale <output id="scaleValue">100%</output></span>
+                <input id="scaleRange" type="range" min="40" max="150" value="100" />
+              </label>
+              <label class="range-row">
+                <span>Spin <output id="rotationValue">0°</output></span>
+                <input id="rotationRange" type="range" min="-30" max="30" value="0" />
+              </label>
+              <label class="range-row">
+                <span>Horizontal position <output id="positionXValue">0%</output></span>
+                <input id="positionXRange" type="range" min="-60" max="60" value="0" />
+              </label>
+              <label class="range-row">
+                <span>Vertical position <output id="positionYValue">0%</output></span>
+                <input id="positionYRange" type="range" min="-60" max="60" value="0" />
+              </label>
+            </details>
           </section>
 
           <section class="control-section status-section">
             <div class="section-heading"><span>05</span><strong>Status bar</strong>
               <label class="switch"><input type="checkbox" id="statusToggle" checked /><span></span></label>
             </div>
-            <div id="statusFields">
+            <details class="advanced" id="statusFields">
+              <summary>Time, battery &amp; colors</summary>
               <label class="range-row time-row">
                 <span>Time</span>
                 <input id="statusTime" type="time" value="09:41" />
@@ -351,7 +366,7 @@ input[type=range] { width: 100%; height: 4px; accent-color: var(--cyan); cursor:
                 <input type="color" id="statusBg" value="#111111" aria-label="Status bar background" />
               </div>
               <p class="field-note">The screenshot sits below the bar, which keeps its own background. Phones get an iOS-style bar, laptops and big screens a macOS-style menu bar.</p>
-            </div>
+            </details>
           </section>
 
           <section class="control-section format-section">
@@ -828,7 +843,7 @@ function frontTexture(device, w, h, res, preview) {
 // Rotates (yaw, then pitch) and projects a point of the device plane with real perspective.
 function makeProjector(device, w, h) {
   const yaw = device.tilt * Math.PI / 180;
-  const pitch = -device.pitch * Math.PI / 180;
+  const pitch = device.pitch * Math.PI / 180;
   const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
   const dist = Math.max(w, h) * (7 - 5.5 * device.persp / 100);
   const rotate = (x, y, z) => {
@@ -886,11 +901,14 @@ function drawTriangle(c, img, res, s, d, grow) {
   c.restore();
 }
 
+// Direction towards the light: up, left and towards the viewer.
 const LIGHT = (() => { const v = [-.35, -.75, -.55]; const l = Math.hypot(...v); return v.map((x) => x / l); })();
 
 // Draws one device in true 3D around the current origin (its centre). Returns its projected front quad.
 function drawDevice3D(c, p, k, preview) {
   const d = p.device;
+  if (d.type === 'desktop') return drawLaptop3D(c, p, k, preview);
+  if (d.type === 'monitor') return drawMonitor3D(c, p, k, preview);
   const w = p.w, h = p.h;
   const thick = d.depth * .6;
   const flat = !d.tilt && !d.pitch;
@@ -920,7 +938,7 @@ function drawDevice3D(c, p, k, preview) {
         const mid = proj.rotate((x0 + x1) / 2 - w / 2, (y0 + y1) / 2 - h / 2, thick / 2);
         const toCam = [-mid[0], -mid[1], -proj.dist - mid[2]];
         if (n[0] * toCam[0] + n[1] * toCam[1] + n[2] * toCam[2] <= 0) return;
-        const light = Math.max(0, n[0] * -LIGHT[0] + n[1] * -LIGHT[1] + n[2] * -LIGHT[2]);
+        const light = Math.max(0, n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]);
         faces.push({
           z: mid[2],
           shade: .42 + .7 * light,
@@ -965,7 +983,7 @@ function drawDevice3D(c, p, k, preview) {
     }
     // Light falloff on the front: faces turned away from the light get a little darker.
     const nf = proj.rotate(0, 0, -1);
-    const lit = Math.max(0, nf[0] * -LIGHT[0] + nf[1] * -LIGHT[1] + nf[2] * -LIGHT[2]);
+    const lit = Math.max(0, nf[0] * LIGHT[0] + nf[1] * LIGHT[1] + nf[2] * LIGHT[2]);
     const shade = Math.max(0, .78 - lit) * .12;
     if (shade > .01) {
       c.fillStyle = `rgba(0,0,0,${shade.toFixed(3)})`;
@@ -973,6 +991,271 @@ function drawDevice3D(c, p, k, preview) {
     }
   }
   return [[0, 0], [w, 0], [w, h], [0, h]].map(([x, y]) => proj.project(x, y, 0));
+}
+
+/* ---------- 3D computers: a laptop with a real keyboard deck, a monitor with a real stand ---------- */
+
+const dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const centroid3 = (pts) => [0, 1, 2].map((i) => pts.reduce((sum, pt) => sum + pt[i], 0) / pts.length);
+const shadeRgb = (rgb, f) => `rgb(${rgb.map((v) => Math.min(255, v * f) | 0).join(',')})`;
+
+// A 3D space around `pivot`, rotated by the device's turn/tilt and seen with perspective.
+function makeSpace(device, size, pivot) {
+  const yaw = device.tilt * Math.PI / 180;
+  const pitch = device.pitch * Math.PI / 180;
+  const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+  const dist = size * (7 - 5.5 * device.persp / 100);
+  const rotate = ([x, y, z]) => {
+    const x1 = x * cy + z * sy;
+    const z1 = -x * sy + z * cy;
+    return [x1, y * cp - z1 * sp, y * sp + z1 * cp];
+  };
+  const local = ([x, y, z]) => rotate([x - pivot[0], y - pivot[1], z - pivot[2]]);
+  return {
+    local,
+    project: (pt) => {
+      const [rx, ry, rz] = local(pt);
+      const f = dist / (dist + rz);
+      return [rx * f, ry * f, rz];
+    },
+    facing: (n, pt) => {
+      const nr = rotate(n);
+      const pr = local(pt);
+      return nr[0] * -pr[0] + nr[1] * -pr[1] + nr[2] * (-dist - pr[2]) > 0;
+    },
+    light: (n) => Math.max(0, dot3(rotate(n), LIGHT))
+  };
+}
+
+function flatFace(space, pts, n, rgb) {
+  return {
+    pts, n,
+    paint(c) {
+      c.fillStyle = shadeRgb(rgb, .42 + .7 * space.light(n));
+      c.strokeStyle = c.fillStyle;
+      c.lineWidth = .6;
+      c.beginPath();
+      pts.map(space.project).forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
+      c.closePath();
+      c.fill();
+      c.stroke();
+    }
+  };
+}
+
+// A rectangle of a texture, mapped onto a 3D surface through `map(u, v)`.
+function texFace(space, tex, res, rect, map, n, cols, rows, grow, outline) {
+  const [u0, v0, u1, v1] = rect;
+  const corners = [[u0, v0], [u1, v0], [u1, v1], [u0, v1]].map(([u, v]) => map(u, v));
+  return {
+    pts: corners, n,
+    paint(c) {
+      const grid = [];
+      for (let j = 0; j <= rows; j++) {
+        const row = [];
+        for (let i = 0; i <= cols; i++) {
+          const u = u0 + (u1 - u0) * i / cols, v = v0 + (v1 - v0) * j / rows;
+          row.push({ s: [u, v], d: space.project(map(u, v)) });
+        }
+        grid.push(row);
+      }
+      for (let j = 0; j < rows; j++) {
+        for (let i = 0; i < cols; i++) {
+          const q = [grid[j][i], grid[j][i + 1], grid[j + 1][i + 1], grid[j + 1][i]];
+          drawTriangle(c, tex, res, [q[0].s, q[1].s, q[2].s], [q[0].d, q[1].d, q[2].d], grow);
+          drawTriangle(c, tex, res, [q[0].s, q[2].s, q[3].s], [q[0].d, q[2].d, q[3].d], grow);
+        }
+      }
+      const shade = Math.max(0, .78 - space.light(n)) * .12;
+      if (shade > .01) {
+        c.fillStyle = `rgba(0,0,0,${shade.toFixed(3)})`;
+        fillPolygon(c, (outline || corners).map(space.project));
+      }
+    }
+  };
+}
+
+// Side walls between a front outline and the same outline pushed back.
+function wallFaces(space, outline, toFront, toBack, normalOf, rgb) {
+  const faces = [];
+  outline.forEach(([x0, y0], i) => {
+    const [x1, y1] = outline[(i + 1) % outline.length];
+    const len = Math.hypot(x1 - x0, y1 - y0);
+    if (len < .01) return;
+    faces.push(flatFace(space, [toFront(x0, y0), toFront(x1, y1), toBack(x1, y1), toBack(x0, y0)], normalOf((y1 - y0) / len, -(x1 - x0) / len), rgb));
+  });
+  return faces;
+}
+
+// Painter's algorithm: hide faces turned away, then draw far to near.
+function paintFaces(c, space, faces) {
+  faces
+    .filter((f) => space.facing(f.n, centroid3(f.pts)))
+    .map((f) => ({ f, z: space.local(centroid3(f.pts))[2] }))
+    .sort((a, b) => b.z - a.z)
+    .forEach(({ f }) => f.paint(c));
+}
+
+function castShadow(c, space, pts, p, k) {
+  const d = p.device;
+  c.save();
+  c.shadowColor = 'rgba(20, 25, 30, .42)';
+  c.shadowBlur = (46 + d.depth * .5) * p.scale * k;
+  c.shadowOffsetY = (26 + d.depth * .4) * p.scale * k;
+  c.fillStyle = 'rgb(120, 122, 126)';
+  fillPolygon(c, pts.map(space.project));
+  c.restore();
+}
+
+function boundsQuad(space, pts) {
+  const pr = pts.map(space.project);
+  const xs = pr.map((q) => q[0]), ys = pr.map((q) => q[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  return [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+}
+
+// Keyboard deck of the laptop, seen from above: back edge (hinge) at the top.
+const DECK = { w: 908, d: 560 };
+function drawDeck(c) {
+  const { w, d } = DECK;
+  const alu = c.createLinearGradient(0, 0, 0, d);
+  alu.addColorStop(0, '#cdd0d4');
+  alu.addColorStop(1, '#dee1e4');
+  c.fillStyle = alu;
+  pathRoundRect(c, 0, 0, w, d, [0, 0, 26, 26]);
+  c.fill();
+  // Keyboard
+  const kx = 120, ky = 30, kw = 668, kh = 272;
+  c.fillStyle = '#16171a';
+  pathRoundRect(c, kx, ky, kw, kh, 12);
+  c.fill();
+  const rows = [
+    { h: 22, keys: Array(14).fill(1) },
+    { h: 40, keys: [...Array(13).fill(1), 1.5] },
+    { h: 40, keys: [1.5, ...Array(13).fill(1)] },
+    { h: 40, keys: [1.8, ...Array(11).fill(1), 1.8] },
+    { h: 40, keys: [2.3, ...Array(10).fill(1), 2.3] },
+    { h: 40, keys: [1, 1, 1, 1.3, 5.2, 1.3, 1, 1, 1, 1] }
+  ];
+  let y = ky + 8;
+  rows.forEach((row) => {
+    const gap = 6;
+    const unit = (kw - 16 - gap * (row.keys.length - 1)) / row.keys.reduce((a, b) => a + b, 0);
+    let x = kx + 8;
+    row.keys.forEach((weight) => {
+      const kwid = unit * weight;
+      c.fillStyle = '#2b2c31';
+      pathRoundRect(c, x, y, kwid, row.h, 5);
+      c.fill();
+      c.fillStyle = 'rgba(255,255,255,.07)';
+      pathRoundRect(c, x + 1, y + 1, kwid - 2, 3, 2);
+      c.fill();
+      x += kwid + gap;
+    });
+    y += row.h + 6;
+  });
+  // Speaker grilles
+  c.fillStyle = 'rgba(0,0,0,.22)';
+  [[34, 92], [816, 874]].forEach(([from, to]) => {
+    for (let sx = from; sx <= to; sx += 9) {
+      for (let sy = 38; sy <= 296; sy += 9) {
+        c.beginPath();
+        c.arc(sx, sy, 1.7, 0, Math.PI * 2);
+        c.fill();
+      }
+    }
+  });
+  // Trackpad
+  c.fillStyle = 'rgba(0,0,0,.035)';
+  pathRoundRect(c, 279, 326, 350, 212, 16);
+  c.fill();
+  c.strokeStyle = 'rgba(0,0,0,.16)';
+  c.lineWidth = 1.5;
+  c.stroke();
+}
+
+let deckCache = null;
+function deckTexture(res) {
+  if (deckCache && deckCache.res === res) return deckCache.canvas;
+  const tex = document.createElement('canvas');
+  tex.width = Math.ceil(DECK.w * res);
+  tex.height = Math.ceil(DECK.d * res);
+  const tc = tex.getContext('2d');
+  tc.scale(res, res);
+  drawDeck(tc);
+  deckCache = { res, canvas: tex };
+  return tex;
+}
+
+function drawLaptop3D(c, p, k, preview) {
+  const d = p.device;
+  const lean = 12 * Math.PI / 180, cosL = Math.cos(lean), sinL = Math.sin(lean);
+  const LH = 535, LT = 8, BW = DECK.w, BD = DECK.d, BT = 26;
+  const res = Math.min(p.scale * k * 1.25, 4096 / LAPTOP.w);
+  const tex = frontTexture(d, LAPTOP.w, LAPTOP.h, res, preview);
+  const deck = deckTexture(res);
+  const space = makeSpace(d, 1000, [0, (-LH * cosL + BT) / 2, (-BD + LH * sinL) / 2]);
+  // Lid point: u across, v down from the lid top, `off` behind the screen.
+  const lid = (u, v, off = 0) => {
+    const up = LH - v;
+    return [u - 500, -up * cosL + off * sinL, up * sinL + off * cosL];
+  };
+  const nLid = [0, -sinL, -cosL];
+  const silver = EDGE.desktop;
+  const n = preview ? 12 : 30;
+  const grow = .9 / (p.scale * k);
+  const lidOutline = roundRectPoints(80, 0, 840, LH, [26, 26, 0, 0]);
+  const deckOutline = roundRectPoints(0, 0, BW, BD, [0, 0, 26, 26]).map(([u, v]) => [u - BW / 2, 0, -v]);
+  const box = { l: -BW / 2, r: BW / 2 };
+  const faces = [
+    texFace(space, tex, res, [80, 0, 920, LH], (u, v) => lid(u, v), nLid, n, n, grow, lidOutline.map(([u, v]) => lid(u, v))),
+    flatFace(space, lidOutline.map(([u, v]) => lid(u, v, LT)).reverse(), [0, sinL, cosL], silver),
+    ...wallFaces(space, lidOutline, (u, v) => lid(u, v), (u, v) => lid(u, v, LT), (nx, ny) => [nx, ny * cosL, -ny * sinL], silver),
+    texFace(space, deck, res, [0, 0, BW, BD], (u, v) => [u - BW / 2, 0, -v], [0, -1, 0], n, n, grow, deckOutline),
+    texFace(space, tex, res, [46, 535, 954, 561], (u, v) => [u - 500, v - 535, -BD], [0, 0, -1], n, 2, grow),
+    flatFace(space, [[box.l, 0, 0], [box.l, 0, -BD], [box.l, BT, -BD], [box.l, BT, 0]], [-1, 0, 0], silver),
+    flatFace(space, [[box.r, 0, 0], [box.r, BT, 0], [box.r, BT, -BD], [box.r, 0, -BD]], [1, 0, 0], silver),
+    flatFace(space, [[box.l, 0, 0], [box.l, BT, 0], [box.r, BT, 0], [box.r, 0, 0]], [0, 0, 1], silver),
+    flatFace(space, [[box.l, BT, 0], [box.r, BT, 0], [box.r, BT, -BD], [box.l, BT, -BD]], [0, 1, 0], [96, 98, 102])
+  ];
+  castShadow(c, space, [[box.l, BT, 0], [box.r, BT, 0], [box.r, BT, -BD], [box.l, BT, -BD]], p, k);
+  paintFaces(c, space, faces);
+  return boundsQuad(space, [...lidOutline.map(([u, v]) => lid(u, v)), [box.l, BT, -BD], [box.r, BT, -BD], [box.l, 0, 0], [box.r, 0, 0]]);
+}
+
+function drawMonitor3D(c, p, k, preview) {
+  const d = p.device;
+  const PT = 16, NT = 12;
+  const res = Math.min(p.scale * k * 1.25, 4096 / MONITOR.w);
+  const tex = frontTexture(d, MONITOR.w, MONITOR.h, res, preview);
+  const space = makeSpace(d, 1000, [0, 398, 70]);
+  const panel = (u, v, off = 0) => [u - 500, v, off];
+  const outline = roundRectPoints(0, 0, 1000, 640, [20, 20, 14, 14]);
+  const silver = EDGE.monitor;
+  const n = preview ? 12 : 30;
+  const grow = .9 / (p.scale * k);
+  const footY = 776, FT = 20, fz0 = -30, fz1 = 230, fh = 170;
+  // The neck leans back from behind the panel down to the foot.
+  const neckFront = [[-70, 540, PT], [70, 540, PT], [85, footY, 170], [-85, footY, 170]];
+  const neckN = (() => { const v = [0, 154, -236]; const l = Math.hypot(...v); return v.map((x) => x / l); })();
+  const neckBack = neckFront.map(([x, y, z]) => [x, y, z + NT]).reverse();
+  const faces = [
+    texFace(space, tex, res, [0, 0, 1000, 640], (u, v) => panel(u, v), [0, 0, -1], n, n, grow, outline.map(([u, v]) => panel(u, v))),
+    flatFace(space, outline.map(([u, v]) => panel(u, v, PT)).reverse(), [0, 0, 1], silver),
+    ...wallFaces(space, outline, (u, v) => panel(u, v), (u, v) => panel(u, v, PT), (nx, ny) => [nx, ny, 0], silver),
+    flatFace(space, neckFront, neckN, [196, 199, 203]),
+    flatFace(space, neckBack, neckN.map((x) => -x), silver),
+    flatFace(space, [[-70, 540, PT], [-85, footY, 170], [-85, footY, 170 + NT], [-70, 540, PT + NT]], [-1, 0, 0], silver),
+    flatFace(space, [[70, 540, PT], [70, 540, PT + NT], [85, footY, 170 + NT], [85, footY, 170]], [1, 0, 0], silver),
+    flatFace(space, [[-fh, footY, fz0], [fh, footY, fz0], [fh, footY, fz1], [-fh, footY, fz1]].reverse(), [0, -1, 0], [205, 208, 212]),
+    texFace(space, tex, res, [330, 776, 670, 796], (u, v) => [u - 500, v, fz0], [0, 0, -1], 6, 2, grow),
+    flatFace(space, [[-fh, footY, fz0], [-fh, footY, fz1], [-fh, footY + FT, fz1], [-fh, footY + FT, fz0]], [-1, 0, 0], silver),
+    flatFace(space, [[fh, footY, fz0], [fh, footY + FT, fz0], [fh, footY + FT, fz1], [fh, footY, fz1]], [1, 0, 0], silver),
+    flatFace(space, [[-fh, footY, fz1], [-fh, footY + FT, fz1], [fh, footY + FT, fz1], [fh, footY, fz1]], [0, 0, 1], silver)
+  ];
+  castShadow(c, space, [[-fh, footY + FT, fz0], [fh, footY + FT, fz0], [fh, footY + FT, fz1], [-fh, footY + FT, fz1]], p, k);
+  paintFaces(c, space, faces);
+  return boundsQuad(space, [...outline.map(([u, v]) => panel(u, v)), [-fh, footY + FT, fz0], [fh, footY + FT, fz0], [-fh, footY + FT, fz1], [fh, footY + FT, fz1]]);
 }
 
 /* ---------- Screen content ---------- */
@@ -1179,6 +1462,8 @@ function sampleTop(image) {
 
 function naturalSize(device, hasBig) {
   const n = dimsOf(device);
+  // A tilted laptop shows its keyboard deck, so it needs more height than its front view.
+  if (device.type === 'desktop') return { w: n.w, h: 700 };
   if (device.type !== 'phone') return n;
   const f = hasBig ? .85 : 1;
   return { w: n.w * f, h: n.h * f, f };
@@ -1277,7 +1562,8 @@ function fitCanvas() {
   const { width, height } = formats[state.format];
   const full = document.fullscreenElement === canvasWrap;
   const availW = Math.max(200, canvasWrap.clientWidth - (full ? 0 : 2 * 0.05 * canvasWrap.clientWidth));
-  const availH = full ? canvasWrap.clientHeight : Math.max(360, window.innerHeight - 230);
+  // In the Figma plugin the preview has a fixed-height panel, so fill it.
+  const availH = full || window.MOCKUP_PLUGIN ? canvasWrap.clientHeight - (full ? 0 : 28) : Math.max(360, window.innerHeight - 230);
   const cssW = Math.floor(Math.min(availW, availH * width / height, full ? Infinity : 900));
   const cssH = Math.round(cssW * height / width);
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -1656,6 +1942,7 @@ if (document.fonts) {
   grab.disabled = true;
   grab.innerHTML = '<span class="msr" aria-hidden="true">crop_free</span> <span class="grab-label">Select a frame in Figma</span>';
   document.querySelector('#dropzone').before(grab);
+  document.querySelector('.drop-title').textContent = 'or drop an image file';
   const label = grab.querySelector('.grab-label');
 
   const style = document.createElement('style');
@@ -1664,6 +1951,19 @@ if (document.fonts) {
     .grab-button:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 0 26px rgba(0, 240, 200, .6); }
     .grab-button:disabled { color: var(--muted); background: rgba(255, 255, 255, .06); box-shadow: none; cursor: default; }
     .grab-label { overflow: hidden; max-width: 220px; text-overflow: ellipsis; white-space: nowrap; }
+    /* Compact layout for the plugin window */
+    .eyebrow, .sidebar h1, .intro, .privacy-note, .saved-status, .preview-footer, .size-hint small, .drop-subtitle, .file-name { display: none; }
+    .topbar { height: 54px; padding: 0 18px; }
+    .workspace { grid-template-columns: 300px 1fr; min-height: 0; height: calc(100vh - 54px); }
+    .sidebar { height: calc(100vh - 54px); overflow-y: auto; padding: 16px 18px 24px; }
+    .control-section { padding: 14px 0; }
+    .upload-section { border-top: 0; padding-top: 0; }
+    .dropzone { min-height: 0; padding: 10px; flex-direction: row; gap: 8px; }
+    .upload-icon { margin: 0; width: 24px; height: 24px; font-size: 16px; animation: none; }
+    .size-hint { margin-top: 8px; padding: 8px 10px; }
+    .preview-area { height: calc(100vh - 54px); }
+    .preview-toolbar { padding: 12px 18px 4px; }
+    .canvas-wrap { padding: 8px 18px 18px; }
   `;
   document.head.append(style);
 

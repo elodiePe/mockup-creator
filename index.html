@@ -102,45 +102,49 @@
               <button type="button" data-view="back"><span class="msr" aria-hidden="true">airline_seat_flat</span> Lay back</button>
               <button type="button" data-view="hero"><span class="msr" aria-hidden="true">auto_awesome</span> Hero</button>
             </div>
-            <label class="range-row">
-              <span>Depth <output id="depthValue">0</output></span>
-              <input id="depthRange" type="range" min="0" max="100" value="0" />
-            </label>
-            <label class="range-row">
-              <span>Turn left / right <output id="tiltValue">0°</output></span>
-              <input id="tiltRange" type="range" min="-60" max="60" value="0" />
-            </label>
-            <label class="range-row">
-              <span>Tilt back / forward <output id="pitchValue">0°</output></span>
-              <input id="pitchRange" type="range" min="-50" max="50" value="0" />
-            </label>
-            <label class="range-row">
-              <span>Perspective <output id="perspValue">50</output></span>
-              <input id="perspRange" type="range" min="0" max="100" value="50" />
-            </label>
-            <label class="range-row">
-              <span>Scale <output id="scaleValue">100%</output></span>
-              <input id="scaleRange" type="range" min="40" max="150" value="100" />
-            </label>
-            <label class="range-row">
-              <span>Spin <output id="rotationValue">0°</output></span>
-              <input id="rotationRange" type="range" min="-30" max="30" value="0" />
-            </label>
-            <label class="range-row">
-              <span>Horizontal position <output id="positionXValue">0%</output></span>
-              <input id="positionXRange" type="range" min="-60" max="60" value="0" />
-            </label>
-            <label class="range-row">
-              <span>Vertical position <output id="positionYValue">0%</output></span>
-              <input id="positionYRange" type="range" min="-60" max="60" value="0" />
-            </label>
+            <details class="advanced">
+              <summary>Fine-tune depth, angles, size &amp; position</summary>
+              <label class="range-row">
+                <span>Depth <output id="depthValue">0</output></span>
+                <input id="depthRange" type="range" min="0" max="100" value="0" />
+              </label>
+              <label class="range-row">
+                <span>Turn left / right <output id="tiltValue">0°</output></span>
+                <input id="tiltRange" type="range" min="-60" max="60" value="0" />
+              </label>
+              <label class="range-row">
+                <span>Tilt back / forward <output id="pitchValue">0°</output></span>
+                <input id="pitchRange" type="range" min="-50" max="50" value="0" />
+              </label>
+              <label class="range-row">
+                <span>Perspective <output id="perspValue">50</output></span>
+                <input id="perspRange" type="range" min="0" max="100" value="50" />
+              </label>
+              <label class="range-row">
+                <span>Scale <output id="scaleValue">100%</output></span>
+                <input id="scaleRange" type="range" min="40" max="150" value="100" />
+              </label>
+              <label class="range-row">
+                <span>Spin <output id="rotationValue">0°</output></span>
+                <input id="rotationRange" type="range" min="-30" max="30" value="0" />
+              </label>
+              <label class="range-row">
+                <span>Horizontal position <output id="positionXValue">0%</output></span>
+                <input id="positionXRange" type="range" min="-60" max="60" value="0" />
+              </label>
+              <label class="range-row">
+                <span>Vertical position <output id="positionYValue">0%</output></span>
+                <input id="positionYRange" type="range" min="-60" max="60" value="0" />
+              </label>
+            </details>
           </section>
 
           <section class="control-section status-section">
             <div class="section-heading"><span>05</span><strong>Status bar</strong>
               <label class="switch"><input type="checkbox" id="statusToggle" checked /><span></span></label>
             </div>
-            <div id="statusFields">
+            <details class="advanced" id="statusFields">
+              <summary>Time, battery &amp; colors</summary>
               <label class="range-row time-row">
                 <span>Time</span>
                 <input id="statusTime" type="time" value="09:41" />
@@ -158,7 +162,7 @@
                 <input type="color" id="statusBg" value="#111111" aria-label="Status bar background" />
               </div>
               <p class="field-note">The screenshot sits below the bar, which keeps its own background. Phones get an iOS-style bar, laptops and big screens a macOS-style menu bar.</p>
-            </div>
+            </details>
           </section>
 
           <section class="control-section format-section">

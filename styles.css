@@ -181,11 +181,22 @@ input[type=range] { width: 100%; height: 4px; accent-color: var(--cyan); cursor:
 .view-presets button:hover { background: rgba(255, 47, 208, .2); box-shadow: 0 0 14px rgba(255, 47, 208, .35); transform: translateY(-1px); }
 
 .msr { font-family: 'Material Symbols Rounded'; font-weight: normal; font-style: normal; font-size: 1.35em; line-height: 1; letter-spacing: normal; text-transform: none; white-space: nowrap; direction: ltr; display: inline-block; vertical-align: -.28em; -webkit-font-smoothing: antialiased; font-feature-settings: 'liga'; }
-.upload-icon.msr { font-size: 19px; vertical-align: 0; }
+.upload-icon.msr { display: grid; font-size: 19px; vertical-align: 0; }
 .icon-button .msr { font-size: 20px; vertical-align: 0; }
-.option-check.msr { font-size: 17px; }
-.image-swatch.msr { font-size: 14px; vertical-align: 0; }
+.option-check.msr { display: none; font-size: 17px; }
+.background-option.active .option-check.msr { display: block; }
+.image-swatch.msr { display: grid; font-size: 14px; vertical-align: 0; }
 .device-card-icon.msr { font-size: 20px; color: var(--cyan); }
 .remove-device.msr { font-size: 17px; }
 .preview-label .msr { font-size: 11px; vertical-align: -1px; }
 .privacy-note .msr { color: var(--pink); font-size: 13px; margin-right: 4px; vertical-align: -2px; }
+
+.advanced { margin-top: 10px; border: 1px solid var(--line); border-radius: 11px; background: rgba(255, 255, 255, .025); }
+.advanced > summary { display: flex; align-items: center; gap: 6px; padding: 10px 12px; color: var(--muted); font-size: 11px; font-weight: 600; cursor: pointer; list-style: none; }
+.advanced > summary::-webkit-details-marker { display: none; }
+.advanced > summary::before { content: 'tune'; font-family: 'Material Symbols Rounded'; font-size: 16px; color: var(--cyan); }
+.advanced > summary::after { content: 'expand_more'; margin-left: auto; font-family: 'Material Symbols Rounded'; font-size: 18px; transition: transform .2s; }
+.advanced[open] > summary::after { transform: rotate(180deg); }
+.advanced[open] > summary { color: var(--ink); }
+.advanced > :not(summary) { margin-left: 12px; margin-right: 12px; }
+.advanced > :last-child { margin-bottom: 12px; }

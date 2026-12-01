@@ -1,7 +1,7 @@
 // mockup.lab for Figma — the plugin side. The whole editor runs in ui.html;
 // this file only talks to the Figma document: export a frame, insert a mockup.
 
-figma.showUI(__html__, { width: 1180, height: 800, title: 'mockup.lab' });
+figma.showUI(__html__, { width: 1040, height: 720, title: 'mockup.lab' });
 
 function postSelection() {
   const node = figma.currentPage.selection[0];
