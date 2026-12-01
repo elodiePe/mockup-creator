@@ -95,13 +95,28 @@
 
           <section class="control-section tuning-section">
             <div class="section-heading"><span>04</span><strong>Bend reality</strong></div>
+            <div class="view-presets" role="group" aria-label="3D view presets">
+              <button type="button" data-view="flat">Flat</button>
+              <button type="button" data-view="left">↖ Left</button>
+              <button type="button" data-view="right">Right ↗</button>
+              <button type="button" data-view="back">Lay back</button>
+              <button type="button" data-view="hero">✦ Hero</button>
+            </div>
             <label class="range-row">
               <span>Depth <output id="depthValue">0</output></span>
               <input id="depthRange" type="range" min="0" max="100" value="0" />
             </label>
             <label class="range-row">
-              <span>3D tilt <output id="tiltValue">0°</output></span>
-              <input id="tiltRange" type="range" min="-45" max="45" value="0" />
+              <span>Turn left / right <output id="tiltValue">0°</output></span>
+              <input id="tiltRange" type="range" min="-60" max="60" value="0" />
+            </label>
+            <label class="range-row">
+              <span>Tilt back / forward <output id="pitchValue">0°</output></span>
+              <input id="pitchRange" type="range" min="-50" max="50" value="0" />
+            </label>
+            <label class="range-row">
+              <span>Perspective <output id="perspValue">50</output></span>
+              <input id="perspRange" type="range" min="0" max="100" value="50" />
             </label>
             <label class="range-row">
               <span>Scale <output id="scaleValue">100%</output></span>

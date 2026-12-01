@@ -16,7 +16,7 @@ const PHONE = { w: 272, h: 560, radius: 46 };
 const LAPTOP = { w: 1000, h: 561 };
 const MONITOR = { w: 1000, h: 796 };
 const NATURAL = { phone: PHONE, desktop: LAPTOP, monitor: MONITOR };
-const EDGE = { phone: '#2a2c30', desktop: '#a3a6ab', monitor: '#9da0a5' };
+const EDGE = { phone: [74, 77, 83], desktop: [178, 181, 186], monitor: [172, 175, 180] };
 const LABELS = { phone: 'Phone', desktop: 'Laptop', monitor: 'Big screen' };
 const GRADIENTS = [
   { name: 'Sunset', stops: ['#ffe8dc', '#f49a7b'] },
@@ -31,7 +31,7 @@ const defaultStatus = () => ({ on: true, time: '09:41', battery: 80, notifs: 1, 
 
 const newDevice = (id, type) => ({
   id, type, scale: 100, rotation: type === 'phone' && id === 1 ? -4 : 0, x: 0, y: 0,
-  depth: 0, tilt: 0, landscape: false, barLight: null, barColor: null, image: null, fileName: ''
+  depth: 0, tilt: 0, pitch: 0, persp: 50, landscape: false, barLight: null, barColor: null, image: null, fileName: ''
 });
 
 // Natural size of a device in layout units, honouring orientation.
@@ -349,17 +349,213 @@ function drawMonitor(c, device, shadow, preview) {
   c.fill();
 }
 
-// Fills the outline of a device with the current fillStyle (used for the 3D edge).
-function fillSilhouette(c, type) {
-  if (type === 'phone') {
-    phoneSilhouette(c);
-    c.fill();
-  } else if (type === 'desktop') {
-    pathRoundRect(c, 80, 0, 840, 535, [26, 26, 0, 0]);
-    c.fill();
-    pathRoundRect(c, 46, 535, 908, 26, [3, 3, 26, 26]);
-    c.fill();
-  } else monitorSilhouette(c);
+/* ---------- 3D engine ---------- */
+
+// Points of a rounded rectangle, clockwise (y down), radii [tl, tr, br, bl].
+function roundRectPoints(x, y, w, h, radii, seg = 8) {
+  const [tl, tr, br, bl] = radii;
+  const pts = [];
+  const corner = (cx, cy, r, start) => {
+    if (!r) { pts.push([cx + r * Math.cos(start), cy + r * Math.sin(start)]); return; }
+    for (let i = 0; i <= seg; i++) {
+      const a = start + (Math.PI / 2) * (i / seg);
+      pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
+    }
+  };
+  corner(x + tl, y + tl, tl, Math.PI);
+  corner(x + w - tr, y + tr, tr, -Math.PI / 2);
+  corner(x + w - br, y + h - br, br, 0);
+  corner(x + bl, y + h - bl, bl, Math.PI / 2);
+  return pts;
+}
+
+// Outline polygons of each device's body, in its (possibly landscape) frame.
+function outlinesOf(device) {
+  if (device.type === 'desktop') {
+    return [roundRectPoints(80, 0, 840, 535, [26, 26, 0, 0]), roundRectPoints(46, 535, 908, 26, [3, 3, 26, 26])];
+  }
+  if (device.type === 'monitor') {
+    return [
+      roundRectPoints(0, 0, 1000, 640, [20, 20, 14, 14]),
+      [[440, 630], [560, 630], [580, 785], [420, 785]],
+      roundRectPoints(330, 776, 340, 20, [6, 6, 10, 10])
+    ];
+  }
+  const body = roundRectPoints(0, 0, PHONE.w, PHONE.h, [PHONE.radius, PHONE.radius, PHONE.radius, PHONE.radius], 10);
+  return [device.landscape ? body.map(([x, y]) => [y, PHONE.w - x]) : body];
+}
+
+// Flat render of the device front, cached until something that affects it changes.
+function frontTexture(device, w, h, res, preview) {
+  const key = [device.type, device.landscape, res.toFixed(3), preview, JSON.stringify(state.status), device.barColor, device.barLight].join('|');
+  const cache = device._tex;
+  if (cache && cache.key === key && cache.image === device.image) return cache.canvas;
+  const tex = document.createElement('canvas');
+  tex.width = Math.ceil(w * res);
+  tex.height = Math.ceil(h * res);
+  const tc = tex.getContext('2d');
+  tc.imageSmoothingQuality = 'high';
+  tc.scale(res, res);
+  if (device.type === 'phone' && device.landscape) {
+    tc.translate(0, PHONE.w);
+    tc.rotate(-Math.PI / 2);
+  }
+  const flat = { on: false, blur: 0, offset: 0 };
+  if (device.type === 'desktop') drawLaptop(tc, device, flat, preview);
+  else if (device.type === 'monitor') drawMonitor(tc, device, flat, preview);
+  else drawPhone(tc, device, flat, preview);
+  device._tex = { key, image: device.image, canvas: tex };
+  return tex;
+}
+
+// Rotates (yaw, then pitch) and projects a point of the device plane with real perspective.
+function makeProjector(device, w, h) {
+  const yaw = device.tilt * Math.PI / 180;
+  const pitch = -device.pitch * Math.PI / 180;
+  const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+  const dist = Math.max(w, h) * (7 - 5.5 * device.persp / 100);
+  const rotate = (x, y, z) => {
+    const x1 = x * cy + z * sy;
+    const z1 = -x * sy + z * cy;
+    return [x1, y * cp - z1 * sp, y * sp + z1 * cp];
+  };
+  return {
+    dist,
+    rotate,
+    project(x, y, z) {
+      const [rx, ry, rz] = rotate(x - w / 2, y - h / 2, z);
+      const f = dist / (dist + rz);
+      return [rx * f, ry * f, rz];
+    }
+  };
+}
+
+function fillPolygon(c, pts) {
+  c.beginPath();
+  pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
+  c.closePath();
+  c.fill();
+}
+
+// Affine-maps one source triangle of the texture onto a destination triangle.
+function drawTriangle(c, img, res, s, d, grow) {
+  const [[u0, v0], [u1, v1], [u2, v2]] = s;
+  const [[x0, y0], [x1, y1], [x2, y2]] = d;
+  const du1 = u1 - u0, dv1 = v1 - v0, du2 = u2 - u0, dv2 = v2 - v0;
+  const det = du1 * dv2 - du2 * dv1;
+  if (!det) return;
+  const dx1 = x1 - x0, dy1 = y1 - y0, dx2 = x2 - x0, dy2 = y2 - y0;
+  const a = (dx1 * dv2 - dx2 * dv1) / det;
+  const cc = (dx2 * du1 - dx1 * du2) / det;
+  const b = (dy1 * dv2 - dy2 * dv1) / det;
+  const dd = (dy2 * du1 - dy1 * du2) / det;
+  const mx = (x0 + x1 + x2) / 3, my = (y0 + y1 + y2) / 3;
+  c.save();
+  c.beginPath();
+  d.forEach(([x, y], i) => {
+    const len = Math.hypot(x - mx, y - my) || 1;
+    const px = x + (x - mx) / len * grow, py = y + (y - my) / len * grow;
+    i ? c.lineTo(px, py) : c.moveTo(px, py);
+  });
+  c.closePath();
+  c.clip();
+  c.transform(a, b, cc, dd, x0 - a * u0 - cc * v0, y0 - b * u0 - dd * v0);
+  c.scale(1 / res, 1 / res);
+  const minU = Math.max(0, Math.floor(Math.min(u0, u1, u2) * res) - 2);
+  const minV = Math.max(0, Math.floor(Math.min(v0, v1, v2) * res) - 2);
+  const maxU = Math.min(img.width, Math.ceil(Math.max(u0, u1, u2) * res) + 2);
+  const maxV = Math.min(img.height, Math.ceil(Math.max(v0, v1, v2) * res) + 2);
+  if (maxU > minU && maxV > minV) c.drawImage(img, minU, minV, maxU - minU, maxV - minV, minU, minV, maxU - minU, maxV - minV);
+  c.restore();
+}
+
+const LIGHT = (() => { const v = [-.35, -.75, -.55]; const l = Math.hypot(...v); return v.map((x) => x / l); })();
+
+// Draws one device in true 3D around the current origin (its centre). Returns its projected front quad.
+function drawDevice3D(c, p, k, preview) {
+  const d = p.device;
+  const w = p.w, h = p.h;
+  const thick = d.depth * .6;
+  const flat = !d.tilt && !d.pitch;
+  const proj = makeProjector(d, w, h);
+  const outlines = outlinesOf(d);
+  const res = Math.min(p.scale * k * 1.25, 4096 / Math.max(w, h));
+  const tex = frontTexture(d, w, h, res, preview);
+
+  // Contact shadow, cast by the back face.
+  c.save();
+  c.shadowColor = 'rgba(20, 25, 30, .42)';
+  c.shadowBlur = (46 + d.depth * .5) * p.scale * k;
+  c.shadowOffsetY = (26 + d.depth * .4) * p.scale * k;
+  c.fillStyle = `rgb(${EDGE[d.type].join(',')})`;
+  outlines.forEach((poly) => fillPolygon(c, poly.map(([x, y]) => proj.project(x, y, flat ? 0 : thick))));
+  c.restore();
+
+  // Side walls: visible faces only, far to near, lit by a fixed light.
+  if (thick > 0 && !flat) {
+    const faces = [];
+    outlines.forEach((poly) => {
+      poly.forEach(([x0, y0], i) => {
+        const [x1, y1] = poly[(i + 1) % poly.length];
+        const len = Math.hypot(x1 - x0, y1 - y0);
+        if (len < .01) return;
+        const n = proj.rotate((y1 - y0) / len, -(x1 - x0) / len, 0);
+        const mid = proj.rotate((x0 + x1) / 2 - w / 2, (y0 + y1) / 2 - h / 2, thick / 2);
+        const toCam = [-mid[0], -mid[1], -proj.dist - mid[2]];
+        if (n[0] * toCam[0] + n[1] * toCam[1] + n[2] * toCam[2] <= 0) return;
+        const light = Math.max(0, n[0] * -LIGHT[0] + n[1] * -LIGHT[1] + n[2] * -LIGHT[2]);
+        faces.push({
+          z: mid[2],
+          shade: .42 + .7 * light,
+          pts: [proj.project(x0, y0, 0), proj.project(x1, y1, 0), proj.project(x1, y1, thick), proj.project(x0, y0, thick)]
+        });
+      });
+    });
+    faces.sort((a, b) => b.z - a.z);
+    const [r, g, b] = EDGE[d.type];
+    faces.forEach((f) => {
+      c.fillStyle = `rgb(${Math.min(255, r * f.shade) | 0},${Math.min(255, g * f.shade) | 0},${Math.min(255, b * f.shade) | 0})`;
+      c.strokeStyle = c.fillStyle;
+      c.lineWidth = .6;
+      c.beginPath();
+      f.pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
+      c.closePath();
+      c.fill();
+      c.stroke();
+    });
+  }
+
+  // Front face: perspective-warped texture.
+  if (flat) {
+    c.drawImage(tex, -w / 2, -h / 2, w, h);
+  } else {
+    const n = preview ? 12 : 30;
+    const grow = .9 / (p.scale * k);
+    const grid = [];
+    for (let j = 0; j <= n; j++) {
+      grid.push([]);
+      for (let i = 0; i <= n; i++) {
+        const x = w * i / n, y = h * j / n;
+        grid[j].push({ s: [x, y], d: proj.project(x, y, 0) });
+      }
+    }
+    for (let j = 0; j < n; j++) {
+      for (let i = 0; i < n; i++) {
+        const q = [grid[j][i], grid[j][i + 1], grid[j + 1][i + 1], grid[j + 1][i]];
+        drawTriangle(c, tex, res, [q[0].s, q[1].s, q[2].s], [q[0].d, q[1].d, q[2].d], grow);
+        drawTriangle(c, tex, res, [q[0].s, q[2].s, q[3].s], [q[0].d, q[2].d, q[3].d], grow);
+      }
+    }
+    // Light falloff on the front: faces turned away from the light get a little darker.
+    const nf = proj.rotate(0, 0, -1);
+    const lit = Math.max(0, nf[0] * -LIGHT[0] + nf[1] * -LIGHT[1] + nf[2] * -LIGHT[2]);
+    const shade = Math.max(0, .78 - lit) * .12;
+    if (shade > .01) {
+      c.fillStyle = `rgba(0,0,0,${shade.toFixed(3)})`;
+      outlines.forEach((poly) => fillPolygon(c, poly.map(([x, y]) => proj.project(x, y, 0))));
+    }
+  }
+  return [[0, 0], [w, 0], [w, h], [0, h]].map(([x, y]) => proj.project(x, y, 0));
 }
 
 /* ---------- Screen content ---------- */
@@ -625,47 +821,23 @@ function drawScene(c, width, height, k, preview) {
   placements = computeLayout(width, height);
   drawOrder().forEach((p) => {
     const d = p.device;
-    const yaw = d.tilt * Math.PI / 180;
-    const thick = d.depth * .6;
     c.save();
     c.translate(p.cx, p.cy);
     c.rotate(p.rotation);
-    // Pseudo-3D yaw: squash horizontally and skew vertically, like a card turning away.
-    c.transform(Math.cos(yaw), -Math.sin(yaw) * .12, 0, 1, 0, 0);
     c.scale(p.scale, p.scale);
+    const quad = drawDevice3D(c, p, k, preview);
     if (preview && state.devices.length > 1 && d.id === state.selectedId) {
-      c.save();
-      c.setLineDash([10, 8]);
+      c.setLineDash([10 / p.scale, 8 / p.scale]);
       c.lineWidth = 2 / p.scale;
       c.strokeStyle = 'rgba(0, 240, 200, .95)';
-      c.strokeRect(-p.w / 2 - 14, -p.h / 2 - 14, p.w + 28, p.h + 28);
-      c.restore();
+      c.beginPath();
+      quad.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
+      c.closePath();
+      c.stroke();
     }
-    if (d.landscape && d.type === 'phone') c.rotate(-Math.PI / 2);
-    const n = NATURAL[d.type];
-    c.translate(-n.w / 2, -n.h / 2);
-    // shadowBlur is not affected by the transform, so convert to device pixels.
-    const shadow = { blur: (46 + d.depth * .5) * p.scale * k, offset: (26 + d.depth * .4) * p.scale * k, on: true };
-    if (thick > 0) {
-      const steps = Math.ceil(thick / 1.5);
-      c.fillStyle = EDGE[d.type];
-      for (let i = steps; i >= 1; i--) {
-        c.save();
-        c.translate(Math.sin(yaw) * thick * i / steps, thick * .25 * i / steps);
-        if (i === steps) {
-          c.shadowColor = 'rgba(20, 25, 30, .4)';
-          c.shadowBlur = shadow.blur;
-          c.shadowOffsetY = shadow.offset;
-        }
-        fillSilhouette(c, d.type);
-        c.restore();
-      }
-      shadow.on = false;
-    }
-    if (d.type === 'desktop') drawLaptop(c, d, shadow, preview);
-    else if (d.type === 'monitor') drawMonitor(c, d, shadow, preview);
-    else drawPhone(c, d, shadow, preview);
     c.restore();
+    const cos = Math.cos(p.rotation), sin = Math.sin(p.rotation);
+    p.poly = quad.map(([x, y]) => [p.cx + p.scale * (x * cos - y * sin), p.cy + p.scale * (x * sin + y * cos)]);
   });
 }
 
@@ -753,6 +925,10 @@ function syncControls() {
   $('#positionYRange').value = y;
   $('#depthRange').value = device.depth;
   $('#tiltRange').value = device.tilt;
+  $('#pitchRange').value = device.pitch;
+  $('#perspRange').value = device.persp;
+  $('#pitchValue').textContent = `${device.pitch}°`;
+  $('#perspValue').textContent = `${device.persp}`;
   $('#depthValue').textContent = `${device.depth}`;
   $('#tiltValue').textContent = `${device.tilt}°`;
   $('#orientationRow').style.display = device.type === 'phone' ? 'block' : 'none';
@@ -845,14 +1021,26 @@ GRADIENTS.forEach((g, i) => {
   chip.addEventListener('click', () => { state.gradient = i; redraw(); });
   $('#gradientPresets').append(chip);
 });
+const VIEWS = {
+  flat: { tilt: 0, pitch: 0, depth: 0, rotation: 0 },
+  left: { tilt: -32, pitch: 8, depth: 45, rotation: 0 },
+  right: { tilt: 32, pitch: 8, depth: 45, rotation: 0 },
+  back: { tilt: 0, pitch: 38, depth: 45, rotation: 0 },
+  hero: { tilt: -24, pitch: 22, depth: 55, rotation: -6 }
+};
+document.querySelectorAll('[data-view]').forEach((button) => button.addEventListener('click', () => {
+  Object.assign(selectedDevice(), VIEWS[button.dataset.view]);
+  redraw();
+}));
 $('#surpriseButton').addEventListener('click', () => {
   state.background = 'gradient';
   state.gradient = Math.floor(Math.random() * GRADIENTS.length);
   document.querySelectorAll('.background-option').forEach((item) => item.classList.toggle('active', item.dataset.background === 'gradient'));
   state.devices.forEach((device) => {
     device.rotation = Math.round(Math.random() * 16 - 8);
-    device.tilt = Math.round(Math.random() * 50 - 25);
-    device.depth = Math.round(20 + Math.random() * 40);
+    device.tilt = Math.round(Math.random() * 60 - 30);
+    device.pitch = Math.round(Math.random() * 40 - 10);
+    device.depth = Math.round(25 + Math.random() * 45);
   });
   render();
   showToast(['Boom! Fresh vibes.', 'Gravity is optional.', 'Chaos, but make it pretty.', 'Plot twist!'][Math.floor(Math.random() * 4)]);
@@ -894,7 +1082,7 @@ backgroundInput.addEventListener('change', async (event) => {
   showToast('Personal background added.');
 });
 
-[['#depthRange', 'depth'], ['#tiltRange', 'tilt'], ['#scaleRange', 'scale'], ['#rotationRange', 'rotation'], ['#positionXRange', 'x'], ['#positionYRange', 'y']].forEach(([selector, key]) => {
+[['#depthRange', 'depth'], ['#tiltRange', 'tilt'], ['#pitchRange', 'pitch'], ['#perspRange', 'persp'], ['#scaleRange', 'scale'], ['#rotationRange', 'rotation'], ['#positionXRange', 'x'], ['#positionYRange', 'y']].forEach(([selector, key]) => {
   $(selector).addEventListener('input', (event) => { selectedDevice()[key] = Number(event.target.value); redraw(); });
 });
 document.querySelectorAll('.format-option').forEach((button) => button.addEventListener('click', () => {
@@ -938,18 +1126,19 @@ function pointerToFormat(event) {
   return { x: (event.clientX - rect.left) / rect.width * width, y: (event.clientY - rect.top) / rect.height * height, rect };
 }
 
+function insidePolygon(point, poly) {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i], [xj, yj] = poly[j];
+    if ((yi > point.y) !== (yj > point.y) && point.x < (xj - xi) * (point.y - yi) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+
 function hitTest(point) {
   const order = drawOrder();
   for (let i = order.length - 1; i >= 0; i--) {
-    const p = order[i];
-    const dx = point.x - p.cx;
-    const dy = point.y - p.cy;
-    const cos = Math.cos(-p.rotation);
-    const sin = Math.sin(-p.rotation);
-    const squash = Math.max(.3, Math.cos(p.device.tilt * Math.PI / 180));
-    const lx = (dx * cos - dy * sin) / p.scale / squash;
-    const ly = (dx * sin + dy * cos) / p.scale;
-    if (Math.abs(lx) <= p.w / 2 && Math.abs(ly) <= p.h / 2) return p.device;
+    if (order[i].poly && insidePolygon(point, order[i].poly)) return order[i].device;
   }
   return null;
 }
