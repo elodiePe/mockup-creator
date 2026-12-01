@@ -468,6 +468,7 @@ const DEFAULT_COLOR = '#f2a187';
 // Natural (unscaled) device sizes, in layout units.
 const PHONE = { w: 272, h: 560, radius: 46 };
 const LAPTOP = { w: 1000, h: 561 };
+const LAPTOP_LID = { h: 549, radii: [24, 24, 8, 8] };
 const MONITOR = { w: 1000, h: 796 };
 const NATURAL = { phone: PHONE, desktop: LAPTOP, monitor: MONITOR };
 const EDGE = { phone: [74, 77, 83], desktop: [178, 181, 186], monitor: [172, 175, 180] };
@@ -668,85 +669,44 @@ function drawPhone(c, device, shadow, preview) {
 }
 
 function drawLaptop(c, device, shadow, preview) {
-  const lid = { x: 80, y: 0, w: 840, h: 535 };
-  const base = { x: 46, y: 535, w: 908, h: 26 };
-
-  // One shadow for the whole silhouette
-  c.save();
-  c.shadowColor = shadow.on ? 'rgba(20, 25, 30, .4)' : 'rgba(0,0,0,0)';
-  c.shadowBlur = shadow.blur;
-  c.shadowOffsetY = shadow.offset;
-  c.fillStyle = '#b9bcc0';
-  pathRoundRect(c, lid.x, lid.y, lid.w, lid.h, [26, 26, 0, 0]);
-  c.fill();
-  pathRoundRect(c, base.x, base.y, base.w, base.h, [3, 3, 26, 26]);
-  c.fill();
-  c.restore();
-
-  // Lid (aluminium rim)
+  // Lid of a 16" laptop: thin aluminium rim, dark glass, 16:10 display, notch and a black chin.
+  const lid = { x: 80, y: 0, w: 840, h: LAPTOP_LID.h };
+  const radii = LAPTOP_LID.radii;
   const rim = c.createLinearGradient(0, 0, 0, lid.h);
-  rim.addColorStop(0, '#e4e6e9');
-  rim.addColorStop(1, '#b9bcc1');
+  rim.addColorStop(0, '#e8e9ec');
+  rim.addColorStop(1, '#c4c6ca');
   c.fillStyle = rim;
-  pathRoundRect(c, lid.x, lid.y, lid.w, lid.h, [26, 26, 0, 0]);
+  pathRoundRect(c, lid.x, lid.y, lid.w, lid.h, radii);
+  c.fill();
+  c.fillStyle = '#0e0e10';
+  pathRoundRect(c, lid.x + 3, 3, lid.w - 6, lid.h - 6, radii.map((r) => Math.max(0, r - 3)));
   c.fill();
 
-  // Black glass + screen (16:10)
-  c.fillStyle = '#050506';
-  pathRoundRect(c, lid.x + 4, 4, lid.w - 8, lid.h - 4, [22, 22, 0, 0]);
-  c.fill();
-  const sx = 94;
-  const sy = 14;
-  const sw = 812;
-  const sh = 507;
+  const sx = 94, sy = 14, sw = 812, sh = 507;
   c.save();
-  pathRoundRect(c, sx, sy, sw, sh, 8);
+  pathRoundRect(c, sx, sy, sw, sh, [9, 9, 3, 3]);
   c.clip();
   drawScreen(c, device, sx, sy, sw, sh, true, preview);
   drawGlare(c, sx, sy, sw, sh);
   drawStatusBar(c, 'desktop', device, sx, sy, sw);
   c.restore();
 
-  // Notch + camera
-  c.fillStyle = '#050506';
-  pathRoundRect(c, 500 - 62, 4, 124, 26, [0, 0, 10, 10]);
+  // Notch and camera
+  c.fillStyle = '#0e0e10';
+  pathRoundRect(c, 500 - 60, 3, 120, 25, [0, 0, 9, 9]);
   c.fill();
-  c.fillStyle = '#10151f';
+  c.fillStyle = '#1b2230';
   c.beginPath();
-  c.arc(500, 15, 3.5, 0, Math.PI * 2);
+  c.arc(500, 14, 3.2, 0, Math.PI * 2);
   c.fill();
 
-  // Base slab
-  const slab = c.createLinearGradient(0, base.y, 0, base.y + base.h);
-  slab.addColorStop(0, '#eceef0');
-  slab.addColorStop(.3, '#d3d6da');
-  slab.addColorStop(1, '#a9acb1');
-  c.fillStyle = slab;
-  pathRoundRect(c, base.x, base.y, base.w, base.h, [3, 3, 26, 26]);
-  c.fill();
-  const ends = c.createLinearGradient(base.x, 0, base.x + base.w, 0);
-  ends.addColorStop(0, 'rgba(0,0,0,.28)');
-  ends.addColorStop(.05, 'rgba(0,0,0,0)');
-  ends.addColorStop(.95, 'rgba(0,0,0,0)');
-  ends.addColorStop(1, 'rgba(0,0,0,.28)');
-  c.fillStyle = ends;
-  pathRoundRect(c, base.x, base.y, base.w, base.h, [3, 3, 26, 26]);
-  c.fill();
-  // hinge line under the lid
-  c.fillStyle = 'rgba(0,0,0,.45)';
-  c.fillRect(lid.x, 535, lid.w, 2);
-  // opening notch
-  const notch = c.createLinearGradient(0, base.y, 0, base.y + 11);
-  notch.addColorStop(0, '#8d9095');
-  notch.addColorStop(1, '#d7d9dc');
-  c.fillStyle = notch;
-  c.beginPath();
-  c.moveTo(430, base.y);
-  c.quadraticCurveTo(436, base.y + 11, 452, base.y + 11);
-  c.lineTo(548, base.y + 11);
-  c.quadraticCurveTo(564, base.y + 11, 570, base.y);
-  c.closePath();
-  c.fill();
+  // Chin under the display, with the hinge cover catching a little light
+  const chin = c.createLinearGradient(0, sy + sh, 0, lid.h);
+  chin.addColorStop(0, '#0e0e10');
+  chin.addColorStop(.7, '#18181b');
+  chin.addColorStop(1, '#2c2c30');
+  c.fillStyle = chin;
+  c.fillRect(lid.x + 3, sy + sh + 1, lid.w - 6, lid.h - sy - sh - 4);
 }
 
 function monitorSilhouette(c) {
@@ -882,7 +842,7 @@ function makeProjector(device, w, h) {
   const yaw = device.tilt * Math.PI / 180;
   const pitch = device.pitch * Math.PI / 180;
   const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
-  const dist = Math.max(w, h) * (7 - 5.5 * device.persp / 100);
+  const dist = Math.max(w, h) * (16 - 14 * device.persp / 100);
   const rotate = (x, y, z) => {
     const x1 = x * cy + z * sy;
     const z1 = -x * sy + z * cy;
@@ -1029,7 +989,7 @@ function makeSpace(device, size, pivot) {
   const yaw = device.tilt * Math.PI / 180;
   const pitch = device.pitch * Math.PI / 180;
   const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
-  const dist = size * (7 - 5.5 * device.persp / 100);
+  const dist = size * (16 - 14 * device.persp / 100);
   const rotate = ([x, y, z]) => {
     const x1 = x * cy + z * sy;
     const z1 = -x * sy + z * cy;
@@ -1056,7 +1016,8 @@ function flatFace(space, pts, n, rgb) {
   return {
     pts, n,
     paint(c) {
-      c.fillStyle = shadeRgb(rgb, .42 + .7 * space.light(n));
+      // Brushed metal never goes very dark, even turned away from the light.
+      c.fillStyle = shadeRgb(rgb, .62 + .5 * space.light(n));
       c.strokeStyle = c.fillStyle;
       c.lineWidth = .6;
       c.beginPath();
@@ -1146,64 +1107,131 @@ function boundsQuad(space, pts) {
   return [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
 }
 
+// Laptop keyboard rows: [width in key units, legend]. Every row is 14.5 units wide.
+const KEY_ROWS = [
+  { h: .55, keys: [[1.5, 'esc'], ...['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12'].map((f) => [1, f]), [1, 'touch']] },
+  { h: 1, keys: [...'`1234567890-='.split('').map((k) => [1, k]), [1.5, 'delete']] },
+  { h: 1, keys: [[1.5, 'tab'], ...'QWERTYUIOP[]'.split('').map((k) => [1, k]), [1, '\\']] },
+  { h: 1, keys: [[1.75, 'caps lock'], ...'ASDFGHJKL;\''.split('').map((k) => [1, k]), [1.75, 'return']] },
+  { h: 1, keys: [[2.25, 'shift'], ...'ZXCVBNM,./'.split('').map((k) => [1, k]), [2.25, 'shift']] },
+  { h: 1, keys: [[1, 'fn'], [1, 'control'], [1, 'option'], [1.25, 'command'], [5, ''], [1.25, 'command'], [1, 'option'], [1, '◀'], [1, '▲▼'], [1, '▶']] }
+];
+
+function drawKey(c, x, y, w, h, legend, size) {
+  const cap = c.createLinearGradient(0, y, 0, y + h);
+  cap.addColorStop(0, '#1f1f22');
+  cap.addColorStop(1, '#161618');
+  c.fillStyle = cap;
+  pathRoundRect(c, x, y, w, h, size * .14);
+  c.fill();
+  c.fillStyle = 'rgba(255,255,255,.05)';
+  pathRoundRect(c, x + .8, y + .6, w - 1.6, Math.max(1.2, h * .06), 1.5);
+  c.fill();
+  if (!legend || legend === 'touch') return;
+  c.fillStyle = 'rgba(226,227,232,.78)';
+  c.textBaseline = 'middle';
+  if (legend.length > 2) {
+    c.font = `500 ${size * .2}px 'Inter', sans-serif`;
+    const right = x > 380 && ['delete', 'return', 'shift', 'command', 'option'].includes(legend);
+    c.textAlign = right ? 'right' : 'left';
+    c.fillText(legend, right ? x + w - size * .14 : x + size * .14, y + h - size * .2);
+  } else {
+    const fKey = legend.length > 1 && legend.startsWith('F');
+    c.font = `500 ${size * (fKey ? .2 : .3)}px 'Inter', sans-serif`;
+    c.textAlign = 'center';
+    c.fillText(legend, x + w / 2, y + h / 2 + .5);
+  }
+}
+
 // Keyboard deck of the laptop, seen from above: back edge (hinge) at the top.
-const DECK = { w: 908, d: 560 };
+const DECK = { w: 840, d: 572, radii: [6, 6, 36, 36] };
 function drawDeck(c) {
   const { w, d } = DECK;
   const alu = c.createLinearGradient(0, 0, 0, d);
-  alu.addColorStop(0, '#cdd0d4');
-  alu.addColorStop(1, '#dee1e4');
+  alu.addColorStop(0, '#dcdde0');
+  alu.addColorStop(1, '#eceef0');
   c.fillStyle = alu;
-  pathRoundRect(c, 0, 0, w, d, [0, 0, 26, 26]);
+  pathRoundRect(c, 0, 0, w, d, DECK.radii);
   c.fill();
-  // Keyboard
-  const kx = 120, ky = 30, kw = 668, kh = 272;
-  c.fillStyle = '#16171a';
-  pathRoundRect(c, kx, ky, kw, kh, 12);
+  // Hinge shadow along the back edge
+  const hinge = c.createLinearGradient(0, 0, 0, 18);
+  hinge.addColorStop(0, 'rgba(0,0,0,.35)');
+  hinge.addColorStop(1, 'rgba(0,0,0,0)');
+  c.fillStyle = hinge;
+  c.fillRect(0, 0, w, 18);
+
+  // Keyboard: black keys in a black well, framed by two tall speaker grilles.
+  const kw = 640, kx = (w - kw) / 2, ky = 28, pad = 6, gap = 4;
+  const unit = (kw - pad * 2 - gap * 13) / 14.5;
+  const rowsH = KEY_ROWS.reduce((sum, row) => sum + row.h * unit, 0) + gap * (KEY_ROWS.length - 1);
+  const kh = rowsH + pad * 2;
+  c.fillStyle = '#0b0b0d';
+  pathRoundRect(c, kx, ky, kw, kh, 9);
   c.fill();
-  const rows = [
-    { h: 22, keys: Array(14).fill(1) },
-    { h: 40, keys: [...Array(13).fill(1), 1.5] },
-    { h: 40, keys: [1.5, ...Array(13).fill(1)] },
-    { h: 40, keys: [1.8, ...Array(11).fill(1), 1.8] },
-    { h: 40, keys: [2.3, ...Array(10).fill(1), 2.3] },
-    { h: 40, keys: [1, 1, 1, 1.3, 5.2, 1.3, 1, 1, 1, 1] }
-  ];
-  let y = ky + 8;
-  rows.forEach((row) => {
-    const gap = 6;
-    const unit = (kw - 16 - gap * (row.keys.length - 1)) / row.keys.reduce((a, b) => a + b, 0);
-    let x = kx + 8;
-    row.keys.forEach((weight) => {
-      const kwid = unit * weight;
-      c.fillStyle = '#2b2c31';
-      pathRoundRect(c, x, y, kwid, row.h, 5);
-      c.fill();
-      c.fillStyle = 'rgba(255,255,255,.07)';
-      pathRoundRect(c, x + 1, y + 1, kwid - 2, 3, 2);
-      c.fill();
-      x += kwid + gap;
+  let y = ky + pad;
+  KEY_ROWS.forEach((row) => {
+    const rh = row.h * unit;
+    let x = kx + pad;
+    row.keys.forEach(([u, legend]) => {
+      const kwid = unit * u + gap * (u - 1);
+      const each = (u === 1 ? unit : kwid);
+      if (legend === '▲▼') {
+        const half = (rh - 2) / 2;
+        drawKey(c, x, y, each, half, '▲', unit);
+        drawKey(c, x, y + half + 2, each, half, '▼', unit);
+      } else if (legend === '◀' || legend === '▶') {
+        const half = (rh - 2) / 2;
+        drawKey(c, x, y + half + 2, each, half, legend, unit);
+      } else {
+        drawKey(c, x, y, each, rh, legend, unit);
+        if (legend === 'touch') {
+          c.strokeStyle = 'rgba(255,255,255,.14)';
+          c.lineWidth = 1;
+          pathRoundRect(c, x + 2, y + 2, each - 4, rh - 4, 3);
+          c.stroke();
+        }
+      }
+      x += each + gap;
     });
-    y += row.h + 6;
+    y += rh + gap;
   });
+
   // Speaker grilles
-  c.fillStyle = 'rgba(0,0,0,.22)';
-  [[34, 92], [816, 874]].forEach(([from, to]) => {
-    for (let sx = from; sx <= to; sx += 9) {
-      for (let sy = 38; sy <= 296; sy += 9) {
+  [[16, kx - 12], [kx + kw + 12, w - 16]].forEach(([from, to]) => {
+    c.fillStyle = 'rgba(0,0,0,.035)';
+    pathRoundRect(c, from, ky, to - from, kh, 6);
+    c.fill();
+    c.fillStyle = 'rgba(0,0,0,.22)';
+    for (let sx = from + 4; sx <= to - 3; sx += 5.2) {
+      for (let sy = ky + 4; sy <= ky + kh - 3; sy += 5.2) {
         c.beginPath();
-        c.arc(sx, sy, 1.7, 0, Math.PI * 2);
+        c.arc(sx, sy, 1.05, 0, Math.PI * 2);
         c.fill();
       }
     }
   });
-  // Trackpad
-  c.fillStyle = 'rgba(0,0,0,.035)';
-  pathRoundRect(c, 279, 326, 350, 212, 16);
+
+  // Very wide trackpad, right under the keyboard
+  const tw = 420, th = d - (ky + kh + 22) - 34;
+  const tx = (w - tw) / 2, ty = ky + kh + 22;
+  c.fillStyle = 'rgba(0,0,0,.03)';
+  pathRoundRect(c, tx, ty, tw, th, 14);
   c.fill();
-  c.strokeStyle = 'rgba(0,0,0,.16)';
-  c.lineWidth = 1.5;
+  c.strokeStyle = 'rgba(0,0,0,.12)';
+  c.lineWidth = 1.2;
   c.stroke();
+  c.strokeStyle = 'rgba(255,255,255,.6)';
+  c.beginPath();
+  c.moveTo(tx + 14, ty + 1.4);
+  c.lineTo(tx + tw - 14, ty + 1.4);
+  c.stroke();
+  // Thumb scoop at the front edge
+  const scoop = c.createLinearGradient(0, d - 12, 0, d);
+  scoop.addColorStop(0, 'rgba(0,0,0,0)');
+  scoop.addColorStop(1, 'rgba(0,0,0,.12)');
+  c.fillStyle = scoop;
+  pathRoundRect(c, w / 2 - 70, d - 12, 140, 12, [6, 6, 0, 0]);
+  c.fill();
 }
 
 let deckCache = null;
@@ -1221,9 +1249,9 @@ function deckTexture(res) {
 
 function drawLaptop3D(c, p, k, preview) {
   const d = p.device;
-  const lean = 12 * Math.PI / 180, cosL = Math.cos(lean), sinL = Math.sin(lean);
+  const lean = 21 * Math.PI / 180, cosL = Math.cos(lean), sinL = Math.sin(lean);
   // The Depth slider sets how thick the lid and the base are.
-  const LH = 535, LT = 4 + d.depth * .05, BW = DECK.w, BD = DECK.d, BT = 14 + d.depth * .16;
+  const LH = LAPTOP_LID.h, LT = 3 + d.depth * .04, BW = DECK.w, BD = DECK.d, BT = 11 + d.depth * .12;
   const res = Math.min(p.scale * k * 1.25, 4096 / LAPTOP.w);
   const tex = frontTexture(d, LAPTOP.w, LAPTOP.h, res, preview);
   const deck = deckTexture(res);
@@ -1237,21 +1265,27 @@ function drawLaptop3D(c, p, k, preview) {
   const silver = EDGE.desktop;
   const n = preview ? 12 : 30;
   const grow = 1.8 / (p.scale * k);
-  const lidOutline = roundRectPoints(80, 0, 840, LH, [26, 26, 0, 0]);
-  const deckOutline = roundRectPoints(0, 0, BW, BD, [0, 0, 26, 26]).map(([u, v]) => [u - BW / 2, 0, -v]);
+  const lidOutline = roundRectPoints(80, 0, 840, LH, LAPTOP_LID.radii);
+  // The base shares the lid's width and has rounded corners all the way down its sides.
+  const base2D = roundRectPoints(0, 0, BW, BD, DECK.radii);
+  const top = (u, v) => [u - BW / 2, 0, -v];
+  const bottom = (u, v) => [u - BW / 2, BT, -v];
   const box = { l: -BW / 2, r: BW / 2 };
   const faces = [
     texFace(space, tex, res, [80, 0, 920, LH], (u, v) => lid(u, v), nLid, n, n, grow, lidOutline.map(([u, v]) => lid(u, v))),
     flatFace(space, lidOutline.map(([u, v]) => lid(u, v, LT)).reverse(), [0, sinL, cosL], silver),
     ...wallFaces(space, lidOutline, (u, v) => lid(u, v), (u, v) => lid(u, v, LT), (nx, ny) => [nx, ny * cosL, -ny * sinL], silver),
-    texFace(space, deck, res, [0, 0, BW, BD], (u, v) => [u - BW / 2, 0, -v], [0, -1, 0], n, n, grow, deckOutline),
-    texFace(space, tex, res, [46, 535, 954, 561], (u, v) => [u - 500, v - 535, -BD], [0, 0, -1], n, 2, grow),
-    flatFace(space, [[box.l, 0, 0], [box.l, 0, -BD], [box.l, BT, -BD], [box.l, BT, 0]], [-1, 0, 0], silver),
-    flatFace(space, [[box.r, 0, 0], [box.r, BT, 0], [box.r, BT, -BD], [box.r, 0, -BD]], [1, 0, 0], silver),
-    flatFace(space, [[box.l, 0, 0], [box.l, BT, 0], [box.r, BT, 0], [box.r, 0, 0]], [0, 0, 1], silver),
-    flatFace(space, [[box.l, BT, 0], [box.r, BT, 0], [box.r, BT, -BD], [box.l, BT, -BD]], [0, 1, 0], [96, 98, 102])
+    texFace(space, deck, res, [0, 0, BW, BD], top, [0, -1, 0], n, n, grow, base2D.map(([u, v]) => top(u, v))),
+    ...wallFaces(space, base2D, top, bottom, (nx, ny) => [nx, 0, -ny], silver),
+    flatFace(space, base2D.map(([u, v]) => bottom(u, v)).reverse(), [0, 1, 0], [96, 98, 102]),
+    // Thumb notch in the front edge
+    flatFace(space, [[-70, 0, -BD - .6], [70, 0, -BD - .6], [60, BT * .45, -BD - .6], [-60, BT * .45, -BD - .6]], [0, 0, -1], [236, 238, 241]),
+    // Ports on the left side: MagSafe, two USB-C, headphone jack
+    ...[[-70, 46], [-150, 22], [-200, 22], [-262, 8]].map(([z, len]) => flatFace(space, [
+      [box.l - .6, BT * .3, z], [box.l - .6, BT * .3, z - len], [box.l - .6, BT * .7, z - len], [box.l - .6, BT * .7, z]
+    ], [-1, 0, 0], [44, 45, 48]))
   ];
-  castShadow(c, space, [[box.l, BT, 0], [box.r, BT, 0], [box.r, BT, -BD], [box.l, BT, -BD]], p, k);
+  castShadow(c, space, base2D.map(([u, v]) => bottom(u, v)), p, k);
   paintFaces(c, space, faces);
   return boundsQuad(space, [...lidOutline.map(([u, v]) => lid(u, v)), [box.l, BT, -BD], [box.r, BT, -BD], [box.l, 0, 0], [box.r, 0, 0]]);
 }

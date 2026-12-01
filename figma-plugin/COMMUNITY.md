@@ -53,3 +53,21 @@ mockup, device mockup, iphone, macbook, 3d, presentation, portfolio, gif, scroll
 ## Network access (for the review)
 
 The plugin loads the Inter font and the Material Symbols icon font from Google Fonts (`fonts.googleapis.com`, `fonts.gstatic.com`). No other network requests are made, and no user content leaves the plugin.
+
+## Images to upload (in `figma-plugin/community/`)
+
+| File | Where it goes | Size |
+|---|---|---|
+| `icon-128.png` | Plugin icon | 128 × 128 |
+| `icon-512.png` | Large icon (profile, social posts) | 512 × 512 |
+| `cover.png` | Cover / thumbnail | 1920 × 1080 |
+| `01-any-frame-any-device.png` | Carousel 1 | 1920 × 1080 |
+| `02-true-3d.png` | Carousel 2 | 1920 × 1080 |
+| `03-scroll-fixed-layers.png` | Carousel 3 | 1920 × 1080 |
+| `04-png-or-gif.png` | Carousel 4 | 1920 × 1080 |
+| `05-status-bar.png` | Carousel 5 | 1920 × 1080 |
+| `06-backgrounds-and-sizes.png` | Carousel 6 | 1920 × 1080 |
+| `demo-scroll.gif` | Carousel (animated) or social posts | 600 × 750 |
+
+The sample screens (banking app, dashboard, landing page) are fictional designs drawn for these visuals.
+To regenerate the images after a change, see `tools/community-assets.js`.
