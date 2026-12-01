@@ -16,9 +16,9 @@
         </a>
         <div class="topbar-actions">
           <span class="saved-status"><span class="status-dot"></span> 100% private · runs in your browser</span>
-          <button class="ghost-button" id="surpriseButton" title="Randomize the vibe">🎲 Surprise me</button>
+          <button class="ghost-button" id="surpriseButton" title="Randomize the vibe"><span class="msr" aria-hidden="true">casino</span> Surprise me</button>
           <button class="ghost-button" id="resetButton">Reset</button>
-          <button class="download-button" id="downloadButton"><span>🚀</span> Launch PNG</button>
+          <button class="download-button" id="downloadButton"><span class="msr" aria-hidden="true">rocket_launch</span> Launch PNG</button>
         </div>
       </header>
 
@@ -32,13 +32,13 @@
             <div class="section-heading"><span>01</span><strong>Gadgets &amp; screens</strong></div>
             <div class="device-list" id="deviceList"></div>
             <div class="add-device-row">
-              <button class="add-device-button" id="addPhoneButton">＋ Phone</button>
-              <button class="add-device-button" id="addDesktopButton">＋ Laptop</button>
-              <button class="add-device-button" id="addMonitorButton">＋ Big screen</button>
+              <button class="add-device-button" id="addPhoneButton"><span class="msr" aria-hidden="true">smartphone</span> Phone</button>
+              <button class="add-device-button" id="addDesktopButton"><span class="msr" aria-hidden="true">laptop_mac</span> Laptop</button>
+              <button class="add-device-button" id="addMonitorButton"><span class="msr" aria-hidden="true">desktop_mac</span> Big screen</button>
             </div>
             <label class="dropzone" id="dropzone" for="fileInput">
               <input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" />
-              <span class="upload-icon">↑</span>
+              <span class="upload-icon msr" aria-hidden="true">upload</span>
               <span class="drop-title">Feed the selected gadget</span>
               <span class="drop-subtitle">drop a file or <u>browse your stash</u></span>
               <span class="file-name" id="fileName">PNG, JPG, WebP or GIF · max 20 MB</span>
@@ -56,8 +56,8 @@
             <div class="orientation-row" id="orientationRow">
               <div class="mini-label">Orientation</div>
               <div class="segmented-control" role="group" aria-label="Orientation">
-                <button class="segment active" data-orient="portrait">▯ Portrait</button>
-                <button class="segment" data-orient="landscape">▭ Landscape</button>
+                <button class="segment active" data-orient="portrait"><span class="msr" aria-hidden="true">stay_current_portrait</span> Portrait</button>
+                <button class="segment" data-orient="landscape"><span class="msr" aria-hidden="true">stay_current_landscape</span> Landscape</button>
               </div>
             </div>
           </section>
@@ -66,22 +66,22 @@
             <div class="section-heading"><span>03</span><strong>Background</strong></div>
             <div class="background-options">
               <button class="background-option active" data-background="gradient">
-                <span class="swatch gradient-swatch"></span><span>Gradient</span><span class="option-check">✓</span>
+                <span class="swatch gradient-swatch"></span><span>Gradient</span><span class="option-check msr" aria-hidden="true">check</span>
               </button>
               <div class="gradient-presets" id="gradientPresets"></div>
               <button class="background-option" data-background="plain">
-                <span class="swatch plain-swatch"></span><span>Solid color</span><span class="option-check">✓</span>
+                <span class="swatch plain-swatch"></span><span>Solid color</span><span class="option-check msr" aria-hidden="true">check</span>
               </button>
               <button class="background-option" data-background="transparent">
-                <span class="swatch transparent-swatch"></span><span>Transparent</span><span class="option-check">✓</span>
+                <span class="swatch transparent-swatch"></span><span>Transparent</span><span class="option-check msr" aria-hidden="true">check</span>
               </button>
               <button class="background-option" data-background="image">
-                <span class="swatch image-swatch">▧</span><span>Personal image</span><span class="option-check">✓</span>
+                <span class="swatch image-swatch msr" aria-hidden="true">image</span><span>Personal image</span><span class="option-check msr" aria-hidden="true">check</span>
               </button>
             </div>
             <label class="background-upload" id="backgroundUpload" for="backgroundInput">
               <input id="backgroundInput" type="file" accept="image/png,image/jpeg,image/webp" />
-              <span>＋ Choose background image</span>
+              <span><span class="msr" aria-hidden="true">add_photo_alternate</span> Choose background image</span>
               <small id="backgroundFileName">No image selected</small>
             </label>
             <div class="color-row" id="colorRow">
@@ -96,11 +96,11 @@
           <section class="control-section tuning-section">
             <div class="section-heading"><span>04</span><strong>Bend reality</strong></div>
             <div class="view-presets" role="group" aria-label="3D view presets">
-              <button type="button" data-view="flat">Flat</button>
-              <button type="button" data-view="left">↖ Left</button>
-              <button type="button" data-view="right">Right ↗</button>
-              <button type="button" data-view="back">Lay back</button>
-              <button type="button" data-view="hero">✦ Hero</button>
+              <button type="button" data-view="flat"><span class="msr" aria-hidden="true">crop_portrait</span> Flat</button>
+              <button type="button" data-view="left"><span class="msr" aria-hidden="true">rotate_left</span> Left</button>
+              <button type="button" data-view="right"><span class="msr" aria-hidden="true">rotate_right</span> Right</button>
+              <button type="button" data-view="back"><span class="msr" aria-hidden="true">airline_seat_flat</span> Lay back</button>
+              <button type="button" data-view="hero"><span class="msr" aria-hidden="true">auto_awesome</span> Hero</button>
             </div>
             <label class="range-row">
               <span>Depth <output id="depthValue">0</output></span>
@@ -171,16 +171,16 @@
             </div>
           </section>
 
-          <p class="privacy-note"><span>✦</span> Your images never leave your browser. Not even for snacks.</p>
+          <p class="privacy-note"><span class="msr" aria-hidden="true">lock</span> Your images never leave your browser. Not even for snacks.</p>
         </aside>
 
         <section class="preview-area">
           <div class="preview-toolbar">
             <div>
-              <span class="preview-label">● Live preview</span>
+              <span class="preview-label"><span class="msr" aria-hidden="true">fiber_manual_record</span> Live preview</span>
               <span class="preview-size" id="previewSize">1 device · 1200 × 1500 px</span>
             </div>
-            <button class="icon-button" id="fullscreenButton" title="Open preview fullscreen" aria-label="Open preview fullscreen">⤢</button>
+            <button class="icon-button" id="fullscreenButton" title="Open preview fullscreen" aria-label="Open preview fullscreen"><span class="msr" aria-hidden="true">fullscreen</span></button>
           </div>
           <div class="canvas-wrap" id="canvasWrap">
             <canvas class="preview-canvas" id="previewCanvas" aria-label="Mockup preview"></canvas>

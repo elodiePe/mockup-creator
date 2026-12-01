@@ -1,0 +1,13 @@
+{
+  "name": "mockup.lab",
+  "id": "mockup-lab-dev",
+  "api": "1.0.0",
+  "main": "code.js",
+  "ui": "ui.html",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page",
+  "networkAccess": {
+    "allowedDomains": ["https://fonts.googleapis.com", "https://fonts.gstatic.com"],
+    "reasoning": "Loads the DM Sans, Space Grotesk, JetBrains Mono and Material Symbols fonts used by the interface and the mockups."
+  }
+}

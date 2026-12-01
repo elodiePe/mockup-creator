@@ -63,3 +63,24 @@ The published address is:
 - `app.js` — canvas renderer (devices, preview, drag, PNG export)
 
 No package installation or build step is required.
+
+## Figma plugin
+
+The `figma-plugin/` folder turns mockup.lab into a Figma plugin with the same editor:
+
+- **Use frame**: select a frame in Figma and send it straight to the selected device's screen (exported at the ideal width for that device).
+- **Insert into Figma**: the finished mockup is placed on the current page as an image.
+
+### Install it (Figma desktop app)
+
+1. In Figma, open **Plugins → Development → Import plugin from manifest…**
+2. Choose `figma-plugin/manifest.json` from this project.
+3. Run it from **Plugins → Development → mockup.lab**.
+
+### After changing the web app
+
+`figma-plugin/ui.html` is generated from `index.html`, `styles.css`, `app.js` and `favicon.svg`. Rebuild it with:
+
+```powershell
+node figma-plugin/build.mjs
+```

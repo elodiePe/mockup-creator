@@ -62,6 +62,18 @@ const dropzone = $('#dropzone');
 const toast = $('#toast');
 
 let placements = []; // last computed layout, used for hit-testing
+let iconsReady = false; // Material Symbols font loaded, so canvas icons can use it
+const ICON_FONT = "'Material Symbols Rounded'";
+
+// Draws a Google Material Symbol centred on (x, y) with the current fillStyle.
+function drawSymbol(c, name, x, y, size) {
+  c.save();
+  c.font = `${size}px ${ICON_FONT}`;
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.fillText(name, x, y);
+  c.restore();
+}
 
 function selectedDevice() {
   return state.devices.find((device) => device.id === state.selectedId) || state.devices[0];
@@ -114,7 +126,8 @@ function drawPlaceholder(c, x, y, w, h, dark, label) {
   c.textAlign = 'center';
   c.textBaseline = 'middle';
   c.font = `500 ${Math.round(Math.min(w, h) * .075)}px 'DM Sans', sans-serif`;
-  c.fillText('＋', x + w / 2, y + h / 2 - h * .04);
+  if (iconsReady) drawSymbol(c, 'add_photo_alternate', x + w / 2, y + h / 2 - h * .04, Math.min(w, h) * .14);
+  else c.fillText('+', x + w / 2, y + h / 2 - h * .04);
   c.font = `500 ${Math.round(Math.min(w, h) * .05)}px 'DM Sans', sans-serif`;
   c.fillText('Upload a screenshot', x + w / 2, y + h / 2 + h * .05);
 }
@@ -387,7 +400,7 @@ function outlinesOf(device) {
 
 // Flat render of the device front, cached until something that affects it changes.
 function frontTexture(device, w, h, res, preview) {
-  const key = [device.type, device.landscape, res.toFixed(3), preview, JSON.stringify(state.status), device.barColor, device.barLight].join('|');
+  const key = [iconsReady, device.type, device.landscape, res.toFixed(3), preview, JSON.stringify(state.status), device.barColor, device.barLight].join('|');
   const cache = device._tex;
   if (cache && cache.key === key && cache.image === device.image) return cache.canvas;
   const tex = document.createElement('canvas');
@@ -606,6 +619,16 @@ function idealFor(device) {
 /* ---------- Status bar ---------- */
 
 function drawBattery(c, x, cy, w, h, level, color) {
+  if (iconsReady) {
+    const name = level >= 95 ? 'battery_full' : `battery_${Math.round(Math.max(0, level) / 100 * 6)}_bar`;
+    c.save();
+    c.fillStyle = level <= 20 ? '#ff453a' : color;
+    c.translate(x + w / 2, cy);
+    c.rotate(Math.PI / 2);
+    drawSymbol(c, name, 0, 0, w * 1.2);
+    c.restore();
+    return;
+  }
   c.save();
   c.globalAlpha = .5;
   c.lineWidth = 1;
@@ -625,6 +648,7 @@ function drawBattery(c, x, cy, w, h, level, color) {
 }
 
 function drawWifi(c, cx, baseY, size) {
+  if (iconsReady) { drawSymbol(c, 'wifi', cx, baseY - size * .5, size * 1.85); return; }
   c.save();
   c.lineCap = 'round';
   c.lineWidth = size * .17;
@@ -640,6 +664,7 @@ function drawWifi(c, cx, baseY, size) {
 }
 
 function drawSignal(c, x, baseY, w, h) {
+  if (iconsReady) { drawSymbol(c, 'signal_cellular_alt', x + w / 2, baseY - h / 2, h * 1.6); return; }
   const bar = w / 5.4;
   for (let i = 0; i < 4; i++) {
     const bh = h * (.35 + i * .22);
@@ -649,6 +674,7 @@ function drawSignal(c, x, baseY, w, h) {
 }
 
 function drawNotifIcon(c, kind, x, cy, s) {
+  if (iconsReady) { drawSymbol(c, 'chat_bubble', x + s / 2, cy, s * 1.15); return; }
   c.save();
   c.lineWidth = Math.max(1, s * .13);
   c.lineJoin = 'round';
@@ -890,8 +916,8 @@ function renderDeviceList() {
     card.type = 'button';
     card.className = `device-card ${device.id === state.selectedId ? 'active' : ''}`;
     const icon = document.createElement('span');
-    icon.className = 'device-card-icon';
-    icon.textContent = { phone: '📱', desktop: '💻', monitor: '🖥️' }[device.type];
+    icon.className = 'device-card-icon msr';
+    icon.textContent = { phone: 'smartphone', desktop: 'laptop_mac', monitor: 'desktop_mac' }[device.type];
     const copy = document.createElement('span');
     copy.className = 'device-card-copy';
     const title = document.createElement('strong');
@@ -903,10 +929,10 @@ function renderDeviceList() {
     card.addEventListener('click', () => selectDevice(device.id));
     if (state.devices.length > 1) {
       const remove = document.createElement('span');
-      remove.className = 'remove-device';
+      remove.className = 'remove-device msr';
       remove.setAttribute('role', 'button');
       remove.setAttribute('aria-label', `Remove ${title.textContent}`);
-      remove.textContent = '×';
+      remove.textContent = 'close';
       remove.addEventListener('click', (event) => { event.stopPropagation(); removeDevice(device.id); });
       card.append(remove);
     }
@@ -1174,7 +1200,8 @@ canvas.addEventListener('drop', (event) => {
 
 /* ---------- Export ---------- */
 
-async function exportPng() {
+// Renders the full-size mockup into a new canvas (shared by the PNG download and the Figma plugin).
+async function renderExport() {
   if (document.fonts && document.fonts.ready) await document.fonts.ready;
   const { width, height } = formats[state.format];
   const out = document.createElement('canvas');
@@ -1183,6 +1210,12 @@ async function exportPng() {
   const saved = placements;
   drawScene(out.getContext('2d'), width, height, EXPORT_SCALE, false);
   placements = saved;
+  return out;
+}
+
+async function exportPng() {
+  const out = await renderExport();
+  if (window.MOCKUP_PLUGIN) return window.MOCKUP_PLUGIN.insert(out, `mockup.lab · ${state.format}`);
   out.toBlob((blob) => {
     if (!blob) return showToast('Export failed. Try a smaller format.');
     const url = URL.createObjectURL(blob);
@@ -1200,3 +1233,9 @@ $('#downloadButton').addEventListener('click', exportPng);
 
 render();
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(renderPreview);
+if (document.fonts) {
+  document.fonts.load(`24px ${ICON_FONT}`, 'wifi').then(() => {
+    iconsReady = document.fonts.check(`24px ${ICON_FONT}`, 'wifi');
+    renderPreview();
+  }).catch(() => {});
+}

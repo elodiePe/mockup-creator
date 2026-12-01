@@ -1,0 +1,1700 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>mockup.lab — Mockup creator</title>
+    
+    <style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,500,1,0&family=Space+Grotesk:wght@500;600;700&display=block');
+
+:root {
+  --ink: #eceaff;
+  --muted: #8f8ab3;
+  --line: rgba(160, 140, 255, .16);
+  --cyan: #00f0c8;
+  --pink: #ff2fd0;
+  --violet: #7a5cff;
+  --bg: #07060f;
+  --panel: rgba(20, 16, 40, .72);
+  --mono: 'JetBrains Mono', monospace;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; color: var(--ink); font: 14px 'DM Sans', sans-serif; background-color: var(--bg);
+  background-image:
+    radial-gradient(900px 500px at 85% -10%, rgba(255, 47, 208, .18), transparent 60%),
+    radial-gradient(800px 600px at -10% 20%, rgba(0, 240, 200, .12), transparent 60%),
+    linear-gradient(rgba(122, 92, 255, .07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(122, 92, 255, .07) 1px, transparent 1px);
+  background-size: auto, auto, 44px 44px, 44px 44px;
+  background-attachment: fixed;
+}
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+::selection { background: var(--pink); color: #fff; }
+.app-shell { min-height: 100vh; }
+
+.topbar { height: 72px; padding: 0 4.5vw; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); background: rgba(7, 6, 15, .75); backdrop-filter: blur(14px); position: relative; z-index: 5; }
+.brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font: 700 19px 'Space Grotesk', sans-serif; letter-spacing: -.5px; }
+.brand em { color: var(--cyan); font-style: normal; font-family: var(--mono); font-size: 14px; }
+.brand-mark { width: 32px; height: 32px; display: block; filter: drop-shadow(0 0 10px rgba(0, 240, 200, .5)); }
+.brand-mark img { width: 100%; height: 100%; display: block; }
+.topbar-actions { display: flex; align-items: center; gap: 18px; }
+.saved-status { color: var(--muted); font: 500 11px var(--mono); }
+.status-dot { display: inline-block; width: 7px; height: 7px; margin-right: 6px; background: var(--cyan); border-radius: 50%; box-shadow: 0 0 10px var(--cyan); animation: pulse 2s infinite; }
+@keyframes pulse { 50% { opacity: .35; } }
+.ghost-button { border: 0; background: transparent; color: var(--muted); font-weight: 600; transition: .2s; }
+.ghost-button:hover { color: var(--cyan); transform: translateY(-1px); }
+.download-button { padding: 12px 20px; color: #07060f; background: linear-gradient(135deg, var(--cyan), #5cffd9); border: 0; border-radius: 10px; font-weight: 700; box-shadow: 0 0 24px rgba(0, 240, 200, .4); transition: .2s; }
+.download-button:hover { transform: translateY(-2px) scale(1.03); box-shadow: 0 0 34px rgba(0, 240, 200, .7); }
+
+.workspace { display: grid; grid-template-columns: 360px 1fr; min-height: calc(100vh - 72px); }
+.sidebar { padding: 40px 32px 30px 4.5vw; border-right: 1px solid var(--line); background: var(--panel); backdrop-filter: blur(10px); }
+.eyebrow, .section-heading span, .preview-label { color: var(--cyan); letter-spacing: 1.5px; font: 700 10px var(--mono); text-transform: uppercase; }
+h1 { margin: 13px 0 12px; font: 700 35px/1.05 'Space Grotesk', sans-serif; letter-spacing: -1.5px; }
+.sidebar h1 em { font-style: normal; background: linear-gradient(90deg, var(--cyan), var(--violet), var(--pink)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.intro { max-width: 280px; margin: 0 0 32px; color: var(--muted); line-height: 1.6; font-size: 13px; }
+.control-section { padding: 22px 0; border-top: 1px solid var(--line); }
+.section-heading { display: flex; gap: 10px; align-items: center; margin-bottom: 15px; }
+.section-heading span { color: var(--pink); }
+.section-heading strong { font: 600 12px 'Space Grotesk', sans-serif; letter-spacing: .6px; text-transform: uppercase; }
+
+.dropzone { min-height: 127px; padding: 18px 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--muted); border: 1px dashed rgba(0, 240, 200, .4); border-radius: 14px; background: rgba(0, 240, 200, .04); cursor: pointer; transition: .2s ease; }
+.dropzone:hover, .dropzone.dragover { border-color: var(--cyan); background: rgba(0, 240, 200, .1); box-shadow: 0 0 24px rgba(0, 240, 200, .2); }
+.dropzone input { display: none; }
+.upload-icon { width: 30px; height: 30px; display: grid; place-items: center; margin-bottom: 7px; color: var(--cyan); border: 1px solid rgba(0, 240, 200, .5); border-radius: 9px; font-size: 19px; animation: float 2.4s ease-in-out infinite; }
+@keyframes float { 50% { transform: translateY(-4px); } }
+.drop-title { color: var(--ink); font-weight: 600; font-size: 12px; }
+.drop-subtitle { margin-top: 3px; font-size: 11px; }
+.drop-subtitle u { color: var(--cyan); text-underline-offset: 2px; }
+.file-name { max-width: 100%; overflow: hidden; margin-top: 12px; font: 10px var(--mono); text-overflow: ellipsis; white-space: nowrap; }
+
+.segmented-control { display: flex; padding: 3px; background: rgba(255, 255, 255, .05); border: 1px solid var(--line); border-radius: 11px; }
+.segment { flex: 1; padding: 9px 4px; border: 0; border-radius: 8px; color: var(--muted); background: transparent; font-size: 12px; font-weight: 600; transition: .2s; }
+.segment.active { color: #07060f; background: linear-gradient(135deg, var(--cyan), var(--violet)); box-shadow: 0 0 14px rgba(0, 240, 200, .35); }
+.orientation-row { margin-top: 14px; }
+.mini-label { margin-bottom: 7px; color: var(--muted); font: 10px var(--mono); text-transform: uppercase; letter-spacing: 1px; }
+
+.background-options { display: grid; gap: 7px; }
+.background-option { display: flex; align-items: center; gap: 9px; padding: 8px 9px; color: var(--muted); background: transparent; border: 1px solid transparent; border-radius: 10px; text-align: left; font-size: 11px; transition: .2s; }
+.background-option:hover { color: var(--ink); }
+.background-option.active { color: var(--ink); border-color: rgba(0, 240, 200, .4); background: rgba(0, 240, 200, .07); }
+.option-check { display: none; margin-left: auto; color: var(--cyan); font-weight: 700; }
+.background-option.active .option-check { display: block; }
+.swatch { width: 20px; height: 20px; flex: none; border: 1px solid rgba(255, 255, 255, .2); border-radius: 6px; }
+.gradient-swatch { background: linear-gradient(135deg, #00f0c8, #7a5cff, #ff2fd0); }
+.plain-swatch { background: #f2a187; }
+.transparent-swatch { background-color: #fff; background-image: linear-gradient(45deg, #bbb 25%, transparent 25%), linear-gradient(-45deg, #bbb 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #bbb 75%), linear-gradient(-45deg, transparent 75%, #bbb 75%); background-size: 7px 7px; background-position: 0 0, 0 3.5px, 3.5px -3.5px, -3.5px 0; }
+.image-swatch { display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, #47556f, #a8c0b2); font-size: 14px; }
+.gradient-presets { display: flex; gap: 8px; padding: 2px 9px 6px 38px; }
+.gradient-chip { width: 26px; height: 26px; padding: 0; border: 2px solid transparent; border-radius: 50%; outline: 1px solid rgba(255, 255, 255, .25); transition: .2s; }
+.gradient-chip:hover { transform: scale(1.15); }
+.gradient-chip.active { border-color: var(--bg); outline: 2px solid var(--cyan); box-shadow: 0 0 12px rgba(0, 240, 200, .6); }
+.background-upload { display: none; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 9px; margin-top: 8px; color: var(--cyan); border: 1px dashed rgba(0, 240, 200, .4); border-radius: 10px; background: rgba(0, 240, 200, .05); cursor: pointer; font-size: 10px; }
+.background-upload input { display: none; }
+.background-upload small { max-width: 100px; overflow: hidden; color: var(--muted); text-overflow: ellipsis; white-space: nowrap; }
+.color-row { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; color: var(--muted); font-size: 11px; }
+.color-input-wrap { display: flex; align-items: center; gap: 7px; color: var(--ink); font: 600 10px var(--mono); }
+.color-input-wrap input { width: 25px; height: 25px; padding: 0; border: 0; background: none; cursor: pointer; }
+.color-input-wrap input::-webkit-color-swatch-wrapper { padding: 0; }
+.color-input-wrap input::-webkit-color-swatch { border: 1px solid rgba(255, 255, 255, .3); border-radius: 6px; }
+
+.range-row { display: block; margin: 15px 0; color: var(--muted); font-size: 11px; }
+.range-row span { display: flex; justify-content: space-between; margin-bottom: 9px; }
+.range-row output { color: var(--cyan); font: 700 11px var(--mono); }
+input[type=range] { width: 100%; height: 4px; accent-color: var(--cyan); cursor: pointer; }
+.privacy-note { margin-top: 15px; color: #6b668e; font-size: 10px; }
+.privacy-note span { color: var(--pink); }
+
+.device-list { display: grid; gap: 6px; margin-bottom: 9px; }
+.device-card { width: 100%; display: flex; align-items: center; gap: 9px; padding: 8px 9px; color: var(--muted); background: transparent; border: 1px solid transparent; border-radius: 10px; text-align: left; transition: .2s; }
+.device-card:hover { color: var(--ink); background: rgba(255, 255, 255, .04); }
+.device-card.active { color: var(--ink); border-color: rgba(122, 92, 255, .6); background: rgba(122, 92, 255, .14); box-shadow: 0 0 18px rgba(122, 92, 255, .25); }
+.device-card-icon { width: 25px; font-size: 18px; text-align: center; }
+.device-card-copy { display: grid; gap: 2px; min-width: 0; }
+.device-card-copy strong { font-size: 11px; }
+.device-card-copy small { overflow: hidden; max-width: 170px; color: #7d78a3; font: 9px var(--mono); text-overflow: ellipsis; white-space: nowrap; }
+.remove-device { margin-left: auto; color: #7d78a3; font-size: 17px; }
+.remove-device:hover { color: var(--pink); }
+.add-device-row { display: flex; gap: 6px; margin-bottom: 12px; }
+.add-device-button { flex: 1; padding: 8px 4px; color: var(--cyan); background: rgba(0, 240, 200, .06); border: 1px solid rgba(0, 240, 200, .3); border-radius: 9px; font-size: 10px; font-weight: 600; transition: .2s; }
+.add-device-button:hover { background: rgba(0, 240, 200, .16); box-shadow: 0 0 14px rgba(0, 240, 200, .3); transform: translateY(-1px); }
+
+.format-options { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+.format-option { display: grid; gap: 2px; padding: 8px 3px; color: var(--muted); background: transparent; border: 1px solid transparent; border-radius: 9px; text-align: center; transition: .2s; }
+.format-option strong { color: inherit; font: 700 11px var(--mono); }
+.format-option small { font-size: 8px; }
+.format-option:hover { color: var(--ink); }
+.format-option.active { color: var(--ink); border-color: rgba(255, 47, 208, .6); background: rgba(255, 47, 208, .12); box-shadow: 0 0 14px rgba(255, 47, 208, .25); }
+.format-option.active strong { color: var(--pink); }
+
+.preview-area { position: sticky; top: 0; align-self: start; height: 100vh; display: flex; flex-direction: column; min-width: 0; }
+.preview-toolbar { display: flex; align-items: center; justify-content: space-between; padding: 25px 4.5vw 18px; }
+.preview-label { animation: pulse 2.4s infinite; }
+.preview-size { margin-left: 12px; color: var(--muted); font: 11px var(--mono); }
+.icon-button { width: 33px; height: 33px; border: 1px solid var(--line); border-radius: 9px; color: var(--muted); background: rgba(255, 255, 255, .05); font-size: 19px; transition: .2s; }
+.icon-button:hover { color: var(--cyan); border-color: var(--cyan); }
+.canvas-wrap { flex: 1; display: grid; place-items: center; padding: 20px 5vw 40px; overflow: hidden; }
+.canvas-wrap:fullscreen { padding: 0; background: #07060f; }
+.preview-canvas { display: block; max-width: 100%; touch-action: none; border-radius: 6px; box-shadow: 0 0 0 1px rgba(0, 240, 200, .35), 0 0 60px rgba(122, 92, 255, .35), 0 30px 70px rgba(0, 0, 0, .6); }
+.preview-canvas.transparent { background-color: #fff; background-image: linear-gradient(45deg, #d9d6e8 25%, transparent 25%), linear-gradient(-45deg, #d9d6e8 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #d9d6e8 75%), linear-gradient(-45deg, transparent 75%, #d9d6e8 75%); background-size: 22px 22px; background-position: 0 0, 0 11px, 11px -11px, -11px 0; }
+.preview-footer { display: flex; justify-content: space-between; padding: 0 4.5vw 22px; color: #6b668e; font: 10px var(--mono); }
+.kbd { padding: 3px 6px; margin-right: 5px; border: 1px solid var(--line); border-radius: 4px; color: var(--cyan); background: rgba(0, 240, 200, .06); font-size: 9px; text-transform: uppercase; }
+
+.toast { position: fixed; right: 25px; bottom: 25px; padding: 12px 17px; color: #07060f; background: var(--cyan); border-radius: 10px; opacity: 0; transform: translateY(10px); transition: .25s; pointer-events: none; font-size: 12px; font-weight: 700; box-shadow: 0 0 26px rgba(0, 240, 200, .5); z-index: 20; }
+.toast.show { opacity: 1; transform: translateY(0); }
+
+@media (max-width: 800px) {
+  .topbar { padding: 0 20px; }
+  .saved-status, .ghost-button { display: none; }
+  .workspace { display: block; }
+  .sidebar { padding: 30px 20px 10px; border-right: 0; }
+  .sidebar h1 br { display: none; }
+  .intro { margin-bottom: 20px; }
+  .control-section { padding: 16px 0; }
+  .preview-area { position: static; height: auto; min-height: 500px; }
+  .canvas-wrap { padding: 10px 20px 25px; }
+  .preview-toolbar { padding: 20px; }
+  .preview-footer { padding: 0 20px 18px; }
+  .preview-size { display: block; margin: 4px 0 0; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+.size-hint { display: grid; gap: 3px; margin-top: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: rgba(122, 92, 255, .08); }
+.size-hint strong { color: var(--muted); font: 10px var(--mono); text-transform: uppercase; letter-spacing: 1px; font-weight: 500; }
+.size-hint span { color: var(--cyan); font: 700 15px var(--mono); }
+.size-hint small { color: #7d78a3; font-size: 10px; line-height: 1.4; }
+.size-hint.warn { border-color: rgba(255, 47, 208, .5); background: rgba(255, 47, 208, .08); }
+.size-hint small b { color: var(--ink); font-family: var(--mono); font-weight: 500; }
+
+.section-heading .switch { margin-left: auto; position: relative; width: 38px; height: 22px; flex: none; }
+.switch input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; z-index: 1; }
+.switch span { position: absolute; inset: 0; border-radius: 12px; background: rgba(255, 255, 255, .12); border: 1px solid var(--line); color: inherit; letter-spacing: 0; transition: .2s; }
+.switch span::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--muted); transition: .2s; }
+.switch input:checked + span { background: rgba(0, 240, 200, .25); border-color: var(--cyan); box-shadow: 0 0 12px rgba(0, 240, 200, .4); }
+.switch input:checked + span::after { transform: translateX(16px); background: var(--cyan); }
+#statusFields.off { opacity: .4; pointer-events: none; }
+.time-row input[type=time] { width: 100%; padding: 8px 10px; color: var(--ink); background: rgba(255, 255, 255, .05); border: 1px solid var(--line); border-radius: 9px; font: 600 13px var(--mono); color-scheme: dark; }
+.field-note { margin: 4px 0 0; color: #7d78a3; font-size: 10px; line-height: 1.5; }
+
+.bg-row { display: flex; align-items: center; justify-content: space-between; margin: 12px 0 4px; color: var(--muted); font-size: 11px; }
+.bg-row .check { display: flex; align-items: center; gap: 7px; cursor: pointer; }
+.bg-row input[type=checkbox] { accent-color: var(--cyan); }
+.bg-row input[type=color] { width: 25px; height: 25px; padding: 0; border: 1px solid rgba(255, 255, 255, .3); border-radius: 6px; background: none; cursor: pointer; }
+.bg-row input[type=color]:disabled { opacity: .35; cursor: default; }
+
+.view-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.view-presets button { flex: 1 1 auto; padding: 7px 8px; color: var(--ink); background: rgba(255, 47, 208, .08); border: 1px solid rgba(255, 47, 208, .35); border-radius: 9px; font-size: 10px; font-weight: 600; transition: .2s; }
+.view-presets button:hover { background: rgba(255, 47, 208, .2); box-shadow: 0 0 14px rgba(255, 47, 208, .35); transform: translateY(-1px); }
+
+.msr { font-family: 'Material Symbols Rounded'; font-weight: normal; font-style: normal; font-size: 1.35em; line-height: 1; letter-spacing: normal; text-transform: none; white-space: nowrap; direction: ltr; display: inline-block; vertical-align: -.28em; -webkit-font-smoothing: antialiased; font-feature-settings: 'liga'; }
+.upload-icon.msr { font-size: 19px; vertical-align: 0; }
+.icon-button .msr { font-size: 20px; vertical-align: 0; }
+.option-check.msr { font-size: 17px; }
+.image-swatch.msr { font-size: 14px; vertical-align: 0; }
+.device-card-icon.msr { font-size: 20px; color: var(--cyan); }
+.remove-device.msr { font-size: 17px; }
+.preview-label .msr { font-size: 11px; vertical-align: -1px; }
+.privacy-note .msr { color: var(--pink); font-size: 13px; margin-right: 4px; vertical-align: -2px; }
+
+</style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="mockup.lab home">
+          <span class="brand-mark"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMDBmMGM4Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iLjYiIHN0b3AtY29sb3I9IiM3YTVjZmYiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZmYyZmQwIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogIDwvZGVmcz4KICA8cGF0aCBkPSJNMTggMGgyOGExOCAxOCAwIDAgMSAxOCAxOHY0MGE2IDYgMCAwIDEtNiA2SDE4QTE4IDE4IDAgMCAxIDAgNDZWMThBMTggMTggMCAwIDEgMTggMHoiIGZpbGw9InVybCgjZykiLz4KICA8cGF0aCBkPSJNMTYgNDZWMTlsMTYgMTcgMTYtMTd2MjciIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzA3MDYwZiIgc3Ryb2tlLXdpZHRoPSI3IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPC9zdmc+Cg==" alt="" /></span>
+          <span>mockup<em>.lab</em></span>
+        </a>
+        <div class="topbar-actions">
+          <span class="saved-status"><span class="status-dot"></span> 100% private · runs in your browser</span>
+          <button class="ghost-button" id="surpriseButton" title="Randomize the vibe"><span class="msr" aria-hidden="true">casino</span> Surprise me</button>
+          <button class="ghost-button" id="resetButton">Reset</button>
+          <button class="download-button" id="downloadButton"><span class="msr" aria-hidden="true">rocket_launch</span> Launch PNG</button>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <aside class="sidebar">
+          <div class="eyebrow">// mockup lab v2</div>
+          <h1>Beam your pixels <br /><em>into orbit.</em></h1>
+          <p class="intro">Drop a screenshot, pick a gadget, bend reality a little. Fresh mockups in seconds, zero spaceships required.</p>
+
+          <section class="control-section upload-section">
+            <div class="section-heading"><span>01</span><strong>Gadgets &amp; screens</strong></div>
+            <div class="device-list" id="deviceList"></div>
+            <div class="add-device-row">
+              <button class="add-device-button" id="addPhoneButton"><span class="msr" aria-hidden="true">smartphone</span> Phone</button>
+              <button class="add-device-button" id="addDesktopButton"><span class="msr" aria-hidden="true">laptop_mac</span> Laptop</button>
+              <button class="add-device-button" id="addMonitorButton"><span class="msr" aria-hidden="true">desktop_mac</span> Big screen</button>
+            </div>
+            <label class="dropzone" id="dropzone" for="fileInput">
+              <input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" />
+              <span class="upload-icon msr" aria-hidden="true">upload</span>
+              <span class="drop-title">Feed the selected gadget</span>
+              <span class="drop-subtitle">drop a file or <u>browse your stash</u></span>
+              <span class="file-name" id="fileName">PNG, JPG, WebP or GIF · max 20 MB</span>
+            </label>
+            <div class="size-hint" id="sizeHint"></div>
+          </section>
+
+          <section class="control-section">
+            <div class="section-heading"><span>02</span><strong>Gadget type</strong></div>
+            <div class="segmented-control" role="group" aria-label="Device frame">
+              <button class="segment active" data-device="phone">Phone</button>
+              <button class="segment" data-device="desktop">Laptop</button>
+              <button class="segment" data-device="monitor">Big screen</button>
+            </div>
+            <div class="orientation-row" id="orientationRow">
+              <div class="mini-label">Orientation</div>
+              <div class="segmented-control" role="group" aria-label="Orientation">
+                <button class="segment active" data-orient="portrait"><span class="msr" aria-hidden="true">stay_current_portrait</span> Portrait</button>
+                <button class="segment" data-orient="landscape"><span class="msr" aria-hidden="true">stay_current_landscape</span> Landscape</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="control-section">
+            <div class="section-heading"><span>03</span><strong>Background</strong></div>
+            <div class="background-options">
+              <button class="background-option active" data-background="gradient">
+                <span class="swatch gradient-swatch"></span><span>Gradient</span><span class="option-check msr" aria-hidden="true">check</span>
+              </button>
+              <div class="gradient-presets" id="gradientPresets"></div>
+              <button class="background-option" data-background="plain">
+                <span class="swatch plain-swatch"></span><span>Solid color</span><span class="option-check msr" aria-hidden="true">check</span>
+              </button>
+              <button class="background-option" data-background="transparent">
+                <span class="swatch transparent-swatch"></span><span>Transparent</span><span class="option-check msr" aria-hidden="true">check</span>
+              </button>
+              <button class="background-option" data-background="image">
+                <span class="swatch image-swatch msr" aria-hidden="true">image</span><span>Personal image</span><span class="option-check msr" aria-hidden="true">check</span>
+              </button>
+            </div>
+            <label class="background-upload" id="backgroundUpload" for="backgroundInput">
+              <input id="backgroundInput" type="file" accept="image/png,image/jpeg,image/webp" />
+              <span><span class="msr" aria-hidden="true">add_photo_alternate</span> Choose background image</span>
+              <small id="backgroundFileName">No image selected</small>
+            </label>
+            <div class="color-row" id="colorRow">
+              <label for="backgroundColor">Color</label>
+              <div class="color-input-wrap">
+                <input id="backgroundColor" type="color" value="#f2a187" />
+                <span id="colorValue">#F2A187</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="control-section tuning-section">
+            <div class="section-heading"><span>04</span><strong>Bend reality</strong></div>
+            <div class="view-presets" role="group" aria-label="3D view presets">
+              <button type="button" data-view="flat"><span class="msr" aria-hidden="true">crop_portrait</span> Flat</button>
+              <button type="button" data-view="left"><span class="msr" aria-hidden="true">rotate_left</span> Left</button>
+              <button type="button" data-view="right"><span class="msr" aria-hidden="true">rotate_right</span> Right</button>
+              <button type="button" data-view="back"><span class="msr" aria-hidden="true">airline_seat_flat</span> Lay back</button>
+              <button type="button" data-view="hero"><span class="msr" aria-hidden="true">auto_awesome</span> Hero</button>
+            </div>
+            <label class="range-row">
+              <span>Depth <output id="depthValue">0</output></span>
+              <input id="depthRange" type="range" min="0" max="100" value="0" />
+            </label>
+            <label class="range-row">
+              <span>Turn left / right <output id="tiltValue">0°</output></span>
+              <input id="tiltRange" type="range" min="-60" max="60" value="0" />
+            </label>
+            <label class="range-row">
+              <span>Tilt back / forward <output id="pitchValue">0°</output></span>
+              <input id="pitchRange" type="range" min="-50" max="50" value="0" />
+            </label>
+            <label class="range-row">
+              <span>Perspective <output id="perspValue">50</output></span>
+              <input id="perspRange" type="range" min="0" max="100" value="50" />
+            </label>
+            <label class="range-row">
+              <span>Scale <output id="scaleValue">100%</output></span>
+              <input id="scaleRange" type="range" min="40" max="150" value="100" />
+            </label>
+            <label class="range-row">
+              <span>Spin <output id="rotationValue">0°</output></span>
+              <input id="rotationRange" type="range" min="-30" max="30" value="0" />
+            </label>
+            <label class="range-row">
+              <span>Horizontal position <output id="positionXValue">0%</output></span>
+              <input id="positionXRange" type="range" min="-60" max="60" value="0" />
+            </label>
+            <label class="range-row">
+              <span>Vertical position <output id="positionYValue">0%</output></span>
+              <input id="positionYRange" type="range" min="-60" max="60" value="0" />
+            </label>
+          </section>
+
+          <section class="control-section status-section">
+            <div class="section-heading"><span>05</span><strong>Status bar</strong>
+              <label class="switch"><input type="checkbox" id="statusToggle" checked /><span></span></label>
+            </div>
+            <div id="statusFields">
+              <label class="range-row time-row">
+                <span>Time</span>
+                <input id="statusTime" type="time" value="09:41" />
+              </label>
+              <label class="range-row">
+                <span>Battery <output id="batteryValue">80%</output></span>
+                <input id="batteryRange" type="range" min="0" max="100" value="80" />
+              </label>
+              <label class="range-row">
+                <span>Notifications <output id="notifValue">on</output></span>
+                <input id="notifRange" type="range" min="0" max="1" value="1" />
+              </label>
+              <div class="bg-row">
+                <label class="check"><input type="checkbox" id="statusBgAuto" checked /> Match screenshot color</label>
+                <input type="color" id="statusBg" value="#111111" aria-label="Status bar background" />
+              </div>
+              <p class="field-note">The screenshot sits below the bar, which keeps its own background. Phones get an iOS-style bar, laptops and big screens a macOS-style menu bar.</p>
+            </div>
+          </section>
+
+          <section class="control-section format-section">
+            <div class="section-heading"><span>06</span><strong>Export format</strong></div>
+            <div class="format-options" role="group" aria-label="Export format">
+              <button class="format-option" data-format="square"><strong>1:1</strong><small>Square</small></button>
+              <button class="format-option active" data-format="portrait"><strong>4:5</strong><small>Portrait</small></button>
+              <button class="format-option" data-format="story"><strong>9:16</strong><small>Story</small></button>
+              <button class="format-option" data-format="landscape"><strong>16:9</strong><small>Landscape</small></button>
+            </div>
+          </section>
+
+          <p class="privacy-note"><span class="msr" aria-hidden="true">lock</span> Your images never leave your browser. Not even for snacks.</p>
+        </aside>
+
+        <section class="preview-area">
+          <div class="preview-toolbar">
+            <div>
+              <span class="preview-label"><span class="msr" aria-hidden="true">fiber_manual_record</span> Live preview</span>
+              <span class="preview-size" id="previewSize">1 device · 1200 × 1500 px</span>
+            </div>
+            <button class="icon-button" id="fullscreenButton" title="Open preview fullscreen" aria-label="Open preview fullscreen"><span class="msr" aria-hidden="true">fullscreen</span></button>
+          </div>
+          <div class="canvas-wrap" id="canvasWrap">
+            <canvas class="preview-canvas" id="previewCanvas" aria-label="Mockup preview"></canvas>
+          </div>
+          <div class="preview-footer">
+            <span><span class="kbd">Tip</span> Drag a gadget to move it · drop a screenshot onto it</span>
+            <span id="imageDimensions"></span>
+          </div>
+        </section>
+      </main>
+    </div>
+    <div class="toast" id="toast" role="status"></div>
+    <script>
+// Loaded before app.js: tells the app it runs inside Figma, so "export" inserts into the document.
+window.MOCKUP_PLUGIN = {
+  insert(canvas, name) {
+    canvas.toBlob(async (blob) => {
+      if (!blob) return showToast('Export failed. Try a smaller format.');
+      const bytes = new Uint8Array(await blob.arrayBuffer());
+      parent.postMessage({
+        pluginMessage: { type: 'insert', bytes, name, width: canvas.width / EXPORT_SCALE, height: canvas.height / EXPORT_SCALE }
+      }, '*');
+    }, 'image/png');
+  }
+};
+
+</script>
+<script>
+// mockup.lab — one canvas renderer drives both the live preview and the PNG export,
+// so what you see is exactly what you download.
+
+const MAX_FILE_SIZE = 20 * 1024 * 1024;
+const EXPORT_SCALE = 2;
+const formats = {
+  square: { width: 1200, height: 1200, label: '1200 × 1200 px' },
+  portrait: { width: 1200, height: 1500, label: '1200 × 1500 px' },
+  story: { width: 1080, height: 1920, label: '1080 × 1920 px' },
+  landscape: { width: 1600, height: 900, label: '1600 × 900 px' }
+};
+const DEFAULT_COLOR = '#f2a187';
+
+// Natural (unscaled) device sizes, in layout units.
+const PHONE = { w: 272, h: 560, radius: 46 };
+const LAPTOP = { w: 1000, h: 561 };
+const MONITOR = { w: 1000, h: 796 };
+const NATURAL = { phone: PHONE, desktop: LAPTOP, monitor: MONITOR };
+const EDGE = { phone: [74, 77, 83], desktop: [178, 181, 186], monitor: [172, 175, 180] };
+const LABELS = { phone: 'Phone', desktop: 'Laptop', monitor: 'Big screen' };
+const GRADIENTS = [
+  { name: 'Sunset', stops: ['#ffe8dc', '#f49a7b'] },
+  { name: 'Aurora', stops: ['#a7ffeb', '#5b8def', '#9b5cff'] },
+  { name: 'Cyber', stops: ['#12062b', '#5b1bb5', '#ff3cac'] },
+  { name: 'Bubblegum', stops: ['#ffd1f0', '#c3a6ff', '#8fe3ff'] },
+  { name: 'Lime fizz', stops: ['#f6ffb0', '#6df0a5', '#0fb5ae'] },
+  { name: 'Midnight', stops: ['#0b1020', '#1d2b64', '#3a6ea5'] }
+];
+
+const defaultStatus = () => ({ on: true, time: '09:41', battery: 80, notifs: 1, autoBg: true, bg: '#111111' });
+
+const newDevice = (id, type) => ({
+  id, type, scale: 100, rotation: type === 'phone' && id === 1 ? -4 : 0, x: 0, y: 0,
+  depth: 0, tilt: 0, pitch: 0, persp: 50, landscape: false, barLight: null, barColor: null, image: null, fileName: ''
+});
+
+// Natural size of a device in layout units, honouring orientation.
+function dimsOf(device) {
+  const n = NATURAL[device.type];
+  return device.landscape && device.type === 'phone' ? { w: n.h, h: n.w } : { w: n.w, h: n.h };
+}
+
+const state = {
+  background: 'gradient',
+  gradient: 0,
+  status: defaultStatus(),
+  color: DEFAULT_COLOR,
+  format: 'portrait',
+  backgroundImage: null,
+  selectedId: 1,
+  nextId: 2,
+  devices: [newDevice(1, 'phone')]
+};
+
+const $ = (selector) => document.querySelector(selector);
+const canvas = $('#previewCanvas');
+const canvasWrap = $('#canvasWrap');
+const ctx = canvas.getContext('2d');
+const fileInput = $('#fileInput');
+const backgroundInput = $('#backgroundInput');
+const dropzone = $('#dropzone');
+const toast = $('#toast');
+
+let placements = []; // last computed layout, used for hit-testing
+let iconsReady = false; // Material Symbols font loaded, so canvas icons can use it
+const ICON_FONT = "'Material Symbols Rounded'";
+
+// Draws a Google Material Symbol centred on (x, y) with the current fillStyle.
+function drawSymbol(c, name, x, y, size) {
+  c.save();
+  c.font = `${size}px ${ICON_FONT}`;
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.fillText(name, x, y);
+  c.restore();
+}
+
+function selectedDevice() {
+  return state.devices.find((device) => device.id === state.selectedId) || state.devices[0];
+}
+
+function showToast(message) {
+  toast.textContent = message;
+  toast.classList.add('show');
+  window.clearTimeout(showToast.timer);
+  showToast.timer = window.setTimeout(() => toast.classList.remove('show'), 2600);
+}
+
+function loadImage(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const image = new Image();
+    image.onload = () => { URL.revokeObjectURL(url); resolve(image); };
+    image.onerror = () => { URL.revokeObjectURL(url); reject(new Error('unreadable')); };
+    image.src = url;
+  });
+}
+
+/* ---------- Drawing primitives ---------- */
+
+function pathRoundRect(c, x, y, w, h, r) {
+  c.beginPath();
+  c.roundRect(x, y, w, h, r);
+}
+
+function drawCover(c, image, x, y, w, h) {
+  const ratio = image.naturalWidth / image.naturalHeight;
+  const target = w / h;
+  let sw = image.naturalWidth;
+  let sh = image.naturalHeight;
+  let sx = 0;
+  let sy = 0;
+  if (ratio > target) { sw = sh * target; sx = (image.naturalWidth - sw) / 2; }
+  else { sh = sw / target; sy = (image.naturalHeight - sh) / 2; }
+  c.drawImage(image, sx, sy, sw, sh, x, y, w, h);
+}
+
+function drawPlaceholder(c, x, y, w, h, dark, label) {
+  const gradient = c.createLinearGradient(x, y, x + w, y + h);
+  gradient.addColorStop(0, dark ? '#2b3447' : '#eef1f5');
+  gradient.addColorStop(1, dark ? '#10131b' : '#c9d2de');
+  c.fillStyle = gradient;
+  c.fillRect(x, y, w, h);
+  if (!label) return;
+  c.fillStyle = dark ? 'rgba(255,255,255,.7)' : 'rgba(23,33,43,.55)';
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.font = `500 ${Math.round(Math.min(w, h) * .075)}px 'DM Sans', sans-serif`;
+  if (iconsReady) drawSymbol(c, 'add_photo_alternate', x + w / 2, y + h / 2 - h * .04, Math.min(w, h) * .14);
+  else c.fillText('+', x + w / 2, y + h / 2 - h * .04);
+  c.font = `500 ${Math.round(Math.min(w, h) * .05)}px 'DM Sans', sans-serif`;
+  c.fillText('Upload a screenshot', x + w / 2, y + h / 2 + h * .05);
+}
+
+function drawGlare(c, x, y, w, h) {
+  const glare = c.createLinearGradient(x, y, x + w * .9, y + h * .75);
+  glare.addColorStop(0, 'rgba(255,255,255,.13)');
+  glare.addColorStop(.38, 'rgba(255,255,255,.03)');
+  glare.addColorStop(.39, 'rgba(255,255,255,0)');
+  c.fillStyle = glare;
+  c.fillRect(x, y, w, h);
+}
+
+/* ---------- Devices (drawn around their own origin, top-left = 0,0) ---------- */
+
+function phoneSilhouette(c) {
+  pathRoundRect(c, 0, 0, PHONE.w, PHONE.h, PHONE.radius);
+}
+
+function drawPhone(c, device, shadow, preview) {
+  const { w, h, radius } = PHONE;
+
+  c.save();
+  c.shadowColor = shadow.on ? 'rgba(20, 25, 30, .38)' : 'rgba(0,0,0,0)';
+  c.shadowBlur = shadow.blur;
+  c.shadowOffsetY = shadow.offset;
+  c.fillStyle = '#26282c';
+  phoneSilhouette(c);
+  c.fill();
+  c.restore();
+
+  // Side buttons
+  const button = c.createLinearGradient(-4, 0, 1, 0);
+  button.addColorStop(0, '#16171a');
+  button.addColorStop(1, '#5a5d63');
+  c.fillStyle = button;
+  [[96, 28], [150, 54], [216, 54]].forEach(([y, bh]) => { pathRoundRect(c, -3, y, 5, bh, 2); c.fill(); });
+  const power = c.createLinearGradient(w - 1, 0, w + 4, 0);
+  power.addColorStop(0, '#5a5d63');
+  power.addColorStop(1, '#16171a');
+  c.fillStyle = power;
+  pathRoundRect(c, w - 2, 190, 5, 86, 2);
+  c.fill();
+
+  // Metal frame
+  const frame = c.createLinearGradient(0, 0, w, 0);
+  [[0, '#8a8d92'], [.04, '#33353a'], [.5, '#1e2023'], [.96, '#33353a'], [1, '#8a8d92']].forEach(([o, col]) => frame.addColorStop(o, col));
+  c.fillStyle = frame;
+  phoneSilhouette(c);
+  c.fill();
+  c.strokeStyle = 'rgba(255,255,255,.28)';
+  c.lineWidth = 1.5;
+  pathRoundRect(c, .75, .75, w - 1.5, h - 1.5, radius - .75);
+  c.stroke();
+
+  // Glass bezel + screen
+  c.fillStyle = '#000';
+  pathRoundRect(c, 5, 5, w - 10, h - 10, radius - 5);
+  c.fill();
+
+  const inset = 11;
+  const sx = inset;
+  const sy = inset;
+  const sw = w - inset * 2;
+  const sh = h - inset * 2;
+  c.save();
+  pathRoundRect(c, sx, sy, sw, sh, radius - inset);
+  c.clip();
+  drawScreen(c, device, sx, sy, sw, sh, false, preview);
+  drawGlare(c, sx, sy, sw, sh);
+  if (!device.landscape) drawStatusBar(c, 'phone', device, sx, sy, sw);
+  c.restore();
+
+  // Dynamic island
+  c.fillStyle = '#000';
+  pathRoundRect(c, w / 2 - 44, 15, 88, 26, 13);
+  c.fill();
+  c.fillStyle = '#10151f';
+  c.beginPath();
+  c.arc(w / 2 + 28, 28, 5, 0, Math.PI * 2);
+  c.fill();
+}
+
+function drawLaptop(c, device, shadow, preview) {
+  const lid = { x: 80, y: 0, w: 840, h: 535 };
+  const base = { x: 46, y: 535, w: 908, h: 26 };
+
+  // One shadow for the whole silhouette
+  c.save();
+  c.shadowColor = shadow.on ? 'rgba(20, 25, 30, .4)' : 'rgba(0,0,0,0)';
+  c.shadowBlur = shadow.blur;
+  c.shadowOffsetY = shadow.offset;
+  c.fillStyle = '#b9bcc0';
+  pathRoundRect(c, lid.x, lid.y, lid.w, lid.h, [26, 26, 0, 0]);
+  c.fill();
+  pathRoundRect(c, base.x, base.y, base.w, base.h, [3, 3, 26, 26]);
+  c.fill();
+  c.restore();
+
+  // Lid (aluminium rim)
+  const rim = c.createLinearGradient(0, 0, 0, lid.h);
+  rim.addColorStop(0, '#e4e6e9');
+  rim.addColorStop(1, '#b9bcc1');
+  c.fillStyle = rim;
+  pathRoundRect(c, lid.x, lid.y, lid.w, lid.h, [26, 26, 0, 0]);
+  c.fill();
+
+  // Black glass + screen (16:10)
+  c.fillStyle = '#050506';
+  pathRoundRect(c, lid.x + 4, 4, lid.w - 8, lid.h - 4, [22, 22, 0, 0]);
+  c.fill();
+  const sx = 94;
+  const sy = 14;
+  const sw = 812;
+  const sh = 507;
+  c.save();
+  pathRoundRect(c, sx, sy, sw, sh, 8);
+  c.clip();
+  drawScreen(c, device, sx, sy, sw, sh, true, preview);
+  drawGlare(c, sx, sy, sw, sh);
+  drawStatusBar(c, 'desktop', device, sx, sy, sw);
+  c.restore();
+
+  // Notch + camera
+  c.fillStyle = '#050506';
+  pathRoundRect(c, 500 - 62, 4, 124, 26, [0, 0, 10, 10]);
+  c.fill();
+  c.fillStyle = '#10151f';
+  c.beginPath();
+  c.arc(500, 15, 3.5, 0, Math.PI * 2);
+  c.fill();
+
+  // Base slab
+  const slab = c.createLinearGradient(0, base.y, 0, base.y + base.h);
+  slab.addColorStop(0, '#eceef0');
+  slab.addColorStop(.3, '#d3d6da');
+  slab.addColorStop(1, '#a9acb1');
+  c.fillStyle = slab;
+  pathRoundRect(c, base.x, base.y, base.w, base.h, [3, 3, 26, 26]);
+  c.fill();
+  const ends = c.createLinearGradient(base.x, 0, base.x + base.w, 0);
+  ends.addColorStop(0, 'rgba(0,0,0,.28)');
+  ends.addColorStop(.05, 'rgba(0,0,0,0)');
+  ends.addColorStop(.95, 'rgba(0,0,0,0)');
+  ends.addColorStop(1, 'rgba(0,0,0,.28)');
+  c.fillStyle = ends;
+  pathRoundRect(c, base.x, base.y, base.w, base.h, [3, 3, 26, 26]);
+  c.fill();
+  // hinge line under the lid
+  c.fillStyle = 'rgba(0,0,0,.45)';
+  c.fillRect(lid.x, 535, lid.w, 2);
+  // opening notch
+  const notch = c.createLinearGradient(0, base.y, 0, base.y + 11);
+  notch.addColorStop(0, '#8d9095');
+  notch.addColorStop(1, '#d7d9dc');
+  c.fillStyle = notch;
+  c.beginPath();
+  c.moveTo(430, base.y);
+  c.quadraticCurveTo(436, base.y + 11, 452, base.y + 11);
+  c.lineTo(548, base.y + 11);
+  c.quadraticCurveTo(564, base.y + 11, 570, base.y);
+  c.closePath();
+  c.fill();
+}
+
+function monitorSilhouette(c) {
+  pathRoundRect(c, 0, 0, 1000, 640, [20, 20, 14, 14]);
+  c.fill();
+  c.beginPath();
+  c.moveTo(440, 630); c.lineTo(560, 630); c.lineTo(580, 785); c.lineTo(420, 785);
+  c.closePath();
+  c.fill();
+  pathRoundRect(c, 330, 776, 340, 20, [6, 6, 10, 10]);
+  c.fill();
+}
+
+function drawMonitor(c, device, shadow, preview) {
+  const panel = { w: 1000, h: 640 };
+  c.save();
+  c.shadowColor = shadow.on ? 'rgba(20, 25, 30, .4)' : 'rgba(0,0,0,0)';
+  c.shadowBlur = shadow.blur;
+  c.shadowOffsetY = shadow.offset;
+  c.fillStyle = '#b9bcc0';
+  monitorSilhouette(c);
+  c.restore();
+
+  // Stand
+  const neck = c.createLinearGradient(420, 0, 580, 0);
+  neck.addColorStop(0, '#9a9da2');
+  neck.addColorStop(.4, '#e6e8ea');
+  neck.addColorStop(1, '#8d9095');
+  c.fillStyle = neck;
+  c.beginPath();
+  c.moveTo(440, 630); c.lineTo(560, 630); c.lineTo(580, 785); c.lineTo(420, 785);
+  c.closePath();
+  c.fill();
+  const foot = c.createLinearGradient(0, 776, 0, 796);
+  foot.addColorStop(0, '#eceef0');
+  foot.addColorStop(1, '#a3a6ab');
+  c.fillStyle = foot;
+  pathRoundRect(c, 330, 776, 340, 20, [6, 6, 10, 10]);
+  c.fill();
+
+  // Panel
+  const alu = c.createLinearGradient(0, 0, 0, panel.h);
+  alu.addColorStop(0, '#eceef0');
+  alu.addColorStop(1, '#c3c6ca');
+  c.fillStyle = alu;
+  pathRoundRect(c, 0, 0, panel.w, panel.h, [20, 20, 14, 14]);
+  c.fill();
+  c.strokeStyle = 'rgba(255,255,255,.7)';
+  c.lineWidth = 1.5;
+  pathRoundRect(c, .75, .75, panel.w - 1.5, panel.h - 1.5, [19, 19, 13, 13]);
+  c.stroke();
+  c.fillStyle = '#050506';
+  pathRoundRect(c, 12, 12, 976, 560, 10);
+  c.fill();
+  const sx = 24;
+  const sy = 24;
+  const sw = 952;
+  const sh = 536;
+  c.save();
+  pathRoundRect(c, sx, sy, sw, sh, 4);
+  c.clip();
+  drawScreen(c, device, sx, sy, sw, sh, true, preview);
+  drawGlare(c, sx, sy, sw, sh);
+  drawStatusBar(c, 'monitor', device, sx, sy, sw);
+  c.restore();
+  c.fillStyle = 'rgba(80,84,90,.35)';
+  c.beginPath();
+  c.arc(500, 606, 8, 0, Math.PI * 2);
+  c.fill();
+}
+
+/* ---------- 3D engine ---------- */
+
+// Points of a rounded rectangle, clockwise (y down), radii [tl, tr, br, bl].
+function roundRectPoints(x, y, w, h, radii, seg = 8) {
+  const [tl, tr, br, bl] = radii;
+  const pts = [];
+  const corner = (cx, cy, r, start) => {
+    if (!r) { pts.push([cx + r * Math.cos(start), cy + r * Math.sin(start)]); return; }
+    for (let i = 0; i <= seg; i++) {
+      const a = start + (Math.PI / 2) * (i / seg);
+      pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
+    }
+  };
+  corner(x + tl, y + tl, tl, Math.PI);
+  corner(x + w - tr, y + tr, tr, -Math.PI / 2);
+  corner(x + w - br, y + h - br, br, 0);
+  corner(x + bl, y + h - bl, bl, Math.PI / 2);
+  return pts;
+}
+
+// Outline polygons of each device's body, in its (possibly landscape) frame.
+function outlinesOf(device) {
+  if (device.type === 'desktop') {
+    return [roundRectPoints(80, 0, 840, 535, [26, 26, 0, 0]), roundRectPoints(46, 535, 908, 26, [3, 3, 26, 26])];
+  }
+  if (device.type === 'monitor') {
+    return [
+      roundRectPoints(0, 0, 1000, 640, [20, 20, 14, 14]),
+      [[440, 630], [560, 630], [580, 785], [420, 785]],
+      roundRectPoints(330, 776, 340, 20, [6, 6, 10, 10])
+    ];
+  }
+  const body = roundRectPoints(0, 0, PHONE.w, PHONE.h, [PHONE.radius, PHONE.radius, PHONE.radius, PHONE.radius], 10);
+  return [device.landscape ? body.map(([x, y]) => [y, PHONE.w - x]) : body];
+}
+
+// Flat render of the device front, cached until something that affects it changes.
+function frontTexture(device, w, h, res, preview) {
+  const key = [iconsReady, device.type, device.landscape, res.toFixed(3), preview, JSON.stringify(state.status), device.barColor, device.barLight].join('|');
+  const cache = device._tex;
+  if (cache && cache.key === key && cache.image === device.image) return cache.canvas;
+  const tex = document.createElement('canvas');
+  tex.width = Math.ceil(w * res);
+  tex.height = Math.ceil(h * res);
+  const tc = tex.getContext('2d');
+  tc.imageSmoothingQuality = 'high';
+  tc.scale(res, res);
+  if (device.type === 'phone' && device.landscape) {
+    tc.translate(0, PHONE.w);
+    tc.rotate(-Math.PI / 2);
+  }
+  const flat = { on: false, blur: 0, offset: 0 };
+  if (device.type === 'desktop') drawLaptop(tc, device, flat, preview);
+  else if (device.type === 'monitor') drawMonitor(tc, device, flat, preview);
+  else drawPhone(tc, device, flat, preview);
+  device._tex = { key, image: device.image, canvas: tex };
+  return tex;
+}
+
+// Rotates (yaw, then pitch) and projects a point of the device plane with real perspective.
+function makeProjector(device, w, h) {
+  const yaw = device.tilt * Math.PI / 180;
+  const pitch = -device.pitch * Math.PI / 180;
+  const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+  const dist = Math.max(w, h) * (7 - 5.5 * device.persp / 100);
+  const rotate = (x, y, z) => {
+    const x1 = x * cy + z * sy;
+    const z1 = -x * sy + z * cy;
+    return [x1, y * cp - z1 * sp, y * sp + z1 * cp];
+  };
+  return {
+    dist,
+    rotate,
+    project(x, y, z) {
+      const [rx, ry, rz] = rotate(x - w / 2, y - h / 2, z);
+      const f = dist / (dist + rz);
+      return [rx * f, ry * f, rz];
+    }
+  };
+}
+
+function fillPolygon(c, pts) {
+  c.beginPath();
+  pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
+  c.closePath();
+  c.fill();
+}
+
+// Affine-maps one source triangle of the texture onto a destination triangle.
+function drawTriangle(c, img, res, s, d, grow) {
+  const [[u0, v0], [u1, v1], [u2, v2]] = s;
+  const [[x0, y0], [x1, y1], [x2, y2]] = d;
+  const du1 = u1 - u0, dv1 = v1 - v0, du2 = u2 - u0, dv2 = v2 - v0;
+  const det = du1 * dv2 - du2 * dv1;
+  if (!det) return;
+  const dx1 = x1 - x0, dy1 = y1 - y0, dx2 = x2 - x0, dy2 = y2 - y0;
+  const a = (dx1 * dv2 - dx2 * dv1) / det;
+  const cc = (dx2 * du1 - dx1 * du2) / det;
+  const b = (dy1 * dv2 - dy2 * dv1) / det;
+  const dd = (dy2 * du1 - dy1 * du2) / det;
+  const mx = (x0 + x1 + x2) / 3, my = (y0 + y1 + y2) / 3;
+  c.save();
+  c.beginPath();
+  d.forEach(([x, y], i) => {
+    const len = Math.hypot(x - mx, y - my) || 1;
+    const px = x + (x - mx) / len * grow, py = y + (y - my) / len * grow;
+    i ? c.lineTo(px, py) : c.moveTo(px, py);
+  });
+  c.closePath();
+  c.clip();
+  c.transform(a, b, cc, dd, x0 - a * u0 - cc * v0, y0 - b * u0 - dd * v0);
+  c.scale(1 / res, 1 / res);
+  const minU = Math.max(0, Math.floor(Math.min(u0, u1, u2) * res) - 2);
+  const minV = Math.max(0, Math.floor(Math.min(v0, v1, v2) * res) - 2);
+  const maxU = Math.min(img.width, Math.ceil(Math.max(u0, u1, u2) * res) + 2);
+  const maxV = Math.min(img.height, Math.ceil(Math.max(v0, v1, v2) * res) + 2);
+  if (maxU > minU && maxV > minV) c.drawImage(img, minU, minV, maxU - minU, maxV - minV, minU, minV, maxU - minU, maxV - minV);
+  c.restore();
+}
+
+const LIGHT = (() => { const v = [-.35, -.75, -.55]; const l = Math.hypot(...v); return v.map((x) => x / l); })();
+
+// Draws one device in true 3D around the current origin (its centre). Returns its projected front quad.
+function drawDevice3D(c, p, k, preview) {
+  const d = p.device;
+  const w = p.w, h = p.h;
+  const thick = d.depth * .6;
+  const flat = !d.tilt && !d.pitch;
+  const proj = makeProjector(d, w, h);
+  const outlines = outlinesOf(d);
+  const res = Math.min(p.scale * k * 1.25, 4096 / Math.max(w, h));
+  const tex = frontTexture(d, w, h, res, preview);
+
+  // Contact shadow, cast by the back face.
+  c.save();
+  c.shadowColor = 'rgba(20, 25, 30, .42)';
+  c.shadowBlur = (46 + d.depth * .5) * p.scale * k;
+  c.shadowOffsetY = (26 + d.depth * .4) * p.scale * k;
+  c.fillStyle = `rgb(${EDGE[d.type].join(',')})`;
+  outlines.forEach((poly) => fillPolygon(c, poly.map(([x, y]) => proj.project(x, y, flat ? 0 : thick))));
+  c.restore();
+
+  // Side walls: visible faces only, far to near, lit by a fixed light.
+  if (thick > 0 && !flat) {
+    const faces = [];
+    outlines.forEach((poly) => {
+      poly.forEach(([x0, y0], i) => {
+        const [x1, y1] = poly[(i + 1) % poly.length];
+        const len = Math.hypot(x1 - x0, y1 - y0);
+        if (len < .01) return;
+        const n = proj.rotate((y1 - y0) / len, -(x1 - x0) / len, 0);
+        const mid = proj.rotate((x0 + x1) / 2 - w / 2, (y0 + y1) / 2 - h / 2, thick / 2);
+        const toCam = [-mid[0], -mid[1], -proj.dist - mid[2]];
+        if (n[0] * toCam[0] + n[1] * toCam[1] + n[2] * toCam[2] <= 0) return;
+        const light = Math.max(0, n[0] * -LIGHT[0] + n[1] * -LIGHT[1] + n[2] * -LIGHT[2]);
+        faces.push({
+          z: mid[2],
+          shade: .42 + .7 * light,
+          pts: [proj.project(x0, y0, 0), proj.project(x1, y1, 0), proj.project(x1, y1, thick), proj.project(x0, y0, thick)]
+        });
+      });
+    });
+    faces.sort((a, b) => b.z - a.z);
+    const [r, g, b] = EDGE[d.type];
+    faces.forEach((f) => {
+      c.fillStyle = `rgb(${Math.min(255, r * f.shade) | 0},${Math.min(255, g * f.shade) | 0},${Math.min(255, b * f.shade) | 0})`;
+      c.strokeStyle = c.fillStyle;
+      c.lineWidth = .6;
+      c.beginPath();
+      f.pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
+      c.closePath();
+      c.fill();
+      c.stroke();
+    });
+  }
+
+  // Front face: perspective-warped texture.
+  if (flat) {
+    c.drawImage(tex, -w / 2, -h / 2, w, h);
+  } else {
+    const n = preview ? 12 : 30;
+    const grow = .9 / (p.scale * k);
+    const grid = [];
+    for (let j = 0; j <= n; j++) {
+      grid.push([]);
+      for (let i = 0; i <= n; i++) {
+        const x = w * i / n, y = h * j / n;
+        grid[j].push({ s: [x, y], d: proj.project(x, y, 0) });
+      }
+    }
+    for (let j = 0; j < n; j++) {
+      for (let i = 0; i < n; i++) {
+        const q = [grid[j][i], grid[j][i + 1], grid[j + 1][i + 1], grid[j + 1][i]];
+        drawTriangle(c, tex, res, [q[0].s, q[1].s, q[2].s], [q[0].d, q[1].d, q[2].d], grow);
+        drawTriangle(c, tex, res, [q[0].s, q[2].s, q[3].s], [q[0].d, q[2].d, q[3].d], grow);
+      }
+    }
+    // Light falloff on the front: faces turned away from the light get a little darker.
+    const nf = proj.rotate(0, 0, -1);
+    const lit = Math.max(0, nf[0] * -LIGHT[0] + nf[1] * -LIGHT[1] + nf[2] * -LIGHT[2]);
+    const shade = Math.max(0, .78 - lit) * .12;
+    if (shade > .01) {
+      c.fillStyle = `rgba(0,0,0,${shade.toFixed(3)})`;
+      outlines.forEach((poly) => fillPolygon(c, poly.map(([x, y]) => proj.project(x, y, 0))));
+    }
+  }
+  return [[0, 0], [w, 0], [w, h], [0, h]].map(([x, y]) => proj.project(x, y, 0));
+}
+
+/* ---------- Screen content ---------- */
+
+// Height of the fixed bar band at the top of the screen (0 when the status bar is off).
+function bandHeight(device) {
+  if (!state.status.on || (device.type === 'phone' && device.landscape)) return 0;
+  return { phone: 30, desktop: 18.7, monitor: 27.6 }[device.type];
+}
+
+function luminance(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  return .299 * (n >> 16) + .587 * ((n >> 8) & 255) + .114 * (n & 255);
+}
+
+function barLight(device) {
+  if (!state.status.autoBg) return luminance(state.status.bg) < 140;
+  return device.barLight ?? device.type !== 'phone';
+}
+
+function bandColor(device) {
+  return state.status.autoBg ? (device.barColor || '#000000') : state.status.bg;
+}
+
+// The screenshot sits below the bar band, which keeps its own fixed background.
+function drawScreen(c, device, x, y, w, h, dark, preview) {
+  if (!device.image) return drawPlaceholder(c, x, y, w, h, dark, preview);
+  const band = bandHeight(device);
+  if (band > 0) {
+    c.fillStyle = bandColor(device);
+    c.fillRect(x, y, w, band);
+  }
+  drawCover(c, device.image, x, y + band, w, h - band);
+}
+
+// Screenshot size that fills the visible area exactly, as a Chrome DevTools preset.
+function idealFor(device) {
+  const screens = { phone: [250, 538], phoneLandscape: [538, 250], desktop: [812, 507], monitor: [952, 536] };
+  const logical = { phone: [393, 3], phoneLandscape: [852, 3], desktop: [1440, 2], monitor: [1280, 2] };
+  const key = device.type === 'phone' && device.landscape ? 'phoneLandscape' : device.type;
+  const [sw, sh] = screens[key];
+  const ratio = sw / (sh - bandHeight(device));
+  const [lw, dpr] = logical[key];
+  const lh = Math.round(lw / ratio);
+  return { ratio, size: `${lw * dpr} × ${lh * dpr} px`, chrome: `${lw} × ${lh} · DPR ${dpr}` };
+}
+
+/* ---------- Status bar ---------- */
+
+function drawBattery(c, x, cy, w, h, level, color) {
+  if (iconsReady) {
+    const name = level >= 95 ? 'battery_full' : `battery_${Math.round(Math.max(0, level) / 100 * 6)}_bar`;
+    c.save();
+    c.fillStyle = level <= 20 ? '#ff453a' : color;
+    c.translate(x + w / 2, cy);
+    c.rotate(Math.PI / 2);
+    drawSymbol(c, name, 0, 0, w * 1.2);
+    c.restore();
+    return;
+  }
+  c.save();
+  c.globalAlpha = .5;
+  c.lineWidth = 1;
+  pathRoundRect(c, x + .5, cy - h / 2 + .5, w - 1, h - 1, h * .3);
+  c.stroke();
+  c.globalAlpha = .5;
+  pathRoundRect(c, x + w + 1, cy - h * .17, 1.6, h * .34, .8);
+  c.fill();
+  c.restore();
+  const inner = (w - 4) * Math.max(0, Math.min(100, level)) / 100;
+  if (inner <= 0) return;
+  c.save();
+  c.fillStyle = level <= 20 ? '#ff453a' : color;
+  pathRoundRect(c, x + 2, cy - h / 2 + 2, inner, h - 4, h * .2);
+  c.fill();
+  c.restore();
+}
+
+function drawWifi(c, cx, baseY, size) {
+  if (iconsReady) { drawSymbol(c, 'wifi', cx, baseY - size * .5, size * 1.85); return; }
+  c.save();
+  c.lineCap = 'round';
+  c.lineWidth = size * .17;
+  [1, .66, .33].forEach((f) => {
+    c.beginPath();
+    c.arc(cx, baseY, size * f, Math.PI * 1.22, Math.PI * 1.78);
+    c.stroke();
+  });
+  c.beginPath();
+  c.arc(cx, baseY, size * .08, 0, Math.PI * 2);
+  c.fill();
+  c.restore();
+}
+
+function drawSignal(c, x, baseY, w, h) {
+  if (iconsReady) { drawSymbol(c, 'signal_cellular_alt', x + w / 2, baseY - h / 2, h * 1.6); return; }
+  const bar = w / 5.4;
+  for (let i = 0; i < 4; i++) {
+    const bh = h * (.35 + i * .22);
+    pathRoundRect(c, x + i * bar * 1.47, baseY - bh, bar, bh, bar * .3);
+    c.fill();
+  }
+}
+
+function drawNotifIcon(c, kind, x, cy, s) {
+  if (iconsReady) { drawSymbol(c, 'chat_bubble', x + s / 2, cy, s * 1.15); return; }
+  c.save();
+  c.lineWidth = Math.max(1, s * .13);
+  c.lineJoin = 'round';
+  if (kind === 0) {
+    pathRoundRect(c, x, cy - s * .45, s, s * .72, s * .22);
+    c.fill();
+    c.beginPath();
+    c.moveTo(x + s * .22, cy + s * .2);
+    c.lineTo(x + s * .18, cy + s * .55);
+    c.lineTo(x + s * .52, cy + s * .25);
+    c.closePath();
+    c.fill();
+  }
+  c.restore();
+}
+
+// Phone: iOS-style status bar around the Dynamic Island. Desktop: macOS-style menu bar.
+function drawStatusBar(c, mode, device, x, y, w) {
+  const s = state.status;
+  if (!s.on) return;
+  const light = barLight(device);
+  const color = light ? '#ffffff' : '#111111';
+  const [hh, mm] = s.time.split(':').map(Number);
+  const minutes = String(mm || 0).padStart(2, '0');
+  c.save();
+  c.fillStyle = color;
+  c.strokeStyle = color;
+  c.textBaseline = 'middle';
+  if (mode === 'phone') {
+    const cy = y + 17;
+    c.font = "700 13px 'DM Sans', sans-serif";
+    c.textAlign = 'left';
+    c.fillText(`${hh || 0}:${minutes}`, x + 22, cy + .5);
+    for (let i = 0; i < Math.min(s.notifs, 1); i++) drawNotifIcon(c, 0, x + 59, cy, 9);
+    let right = x + w - 17;
+    drawBattery(c, right - 21, cy, 21, 10.5, s.battery, color);
+    right -= 25;
+    drawWifi(c, right - 7, cy + 4.5, 8.5);
+    right -= 18;
+    drawSignal(c, right - 12, cy + 4.5, 12, 10);
+  } else {
+    const u = mode === 'monitor' ? 1.15 : .78;
+    const h = 24 * u;
+    if (!device.image) {
+      c.fillStyle = light ? 'rgba(0,0,0,.32)' : 'rgba(255,255,255,.6)';
+      c.fillRect(x, y, w, h);
+    }
+    c.fillStyle = color;
+    const cy = y + h / 2 + .5;
+    c.font = `500 ${11.5 * u}px 'DM Sans', sans-serif`;
+    c.textAlign = 'left';
+    let left = x + 16 * u;
+    ['Finder', 'File', 'Edit', 'View', 'Go', 'Window', 'Help'].forEach((item, i) => {
+      c.font = `${i === 0 ? 700 : 500} ${11.5 * u}px 'DM Sans', sans-serif`;
+      c.fillText(item, left, cy);
+      left += c.measureText(item).width + 16 * u;
+    });
+    const day = new Date().toLocaleDateString('en-US', { weekday: 'short' });
+    const h12 = ((hh || 0) % 12) || 12;
+    const clock = `${day} ${h12}:${minutes} ${(hh || 0) >= 12 ? 'PM' : 'AM'}`;
+    c.font = `500 ${11.5 * u}px 'DM Sans', sans-serif`;
+    c.textAlign = 'right';
+    let right = x + w - 14 * u;
+    c.fillText(clock, right, cy);
+    right -= c.measureText(clock).width + 14 * u;
+    drawBattery(c, right - 22 * u, cy, 22 * u, 10.5 * u, s.battery, color);
+    right -= 22 * u + 14 * u;
+    drawWifi(c, right - 7 * u, cy + 4.5 * u, 8.5 * u);
+    right -= 15 * u + 8 * u;
+    for (let i = 0; i < Math.min(s.notifs, 1); i++) {
+      right -= 11 * u;
+      drawNotifIcon(c, 0, right, cy, 10 * u);
+      right -= 7 * u;
+    }
+  }
+  c.restore();
+}
+
+// Average color of the top edge of a screenshot, used to blend the bar band with it.
+function sampleTop(image) {
+  try {
+    const probe = document.createElement('canvas');
+    probe.width = 16;
+    probe.height = 2;
+    const pc = probe.getContext('2d', { willReadFrequently: true });
+    pc.drawImage(image, 0, 0, image.naturalWidth, Math.max(1, image.naturalHeight * .02), 0, 0, 16, 2);
+    const { data } = pc.getImageData(0, 0, 16, 2);
+    const total = [0, 0, 0];
+    for (let i = 0; i < data.length; i += 4) for (let j = 0; j < 3; j++) total[j] += data[i + j];
+    const [r, g, b] = total.map((v) => Math.round(v / (data.length / 4)));
+    return { barColor: `rgb(${r}, ${g}, ${b})`, barLight: .299 * r + .587 * g + .114 * b < 140 };
+  } catch {
+    return { barColor: null, barLight: null };
+  }
+}
+
+/* ---------- Layout ---------- */
+
+function naturalSize(device, hasBig) {
+  const n = dimsOf(device);
+  if (device.type !== 'phone') return n;
+  const f = hasBig ? .85 : 1;
+  return { w: n.w * f, h: n.h * f, f };
+}
+
+function computeLayout(width, height) {
+  const hasLaptop = state.devices.some((device) => device.type !== 'phone');
+  const gap = 50;
+  const items = state.devices.map((device) => ({ device, ...naturalSize(device, hasLaptop) }));
+  const totalW = items.reduce((sum, item) => sum + item.w, 0) + gap * (items.length - 1);
+  const maxH = Math.max(...items.map((item) => item.h));
+  const fit = Math.min(width * .86 / totalW, height * .72 / maxH);
+  const bottom = height / 2 + (maxH * fit) / 2;
+  let cursor = (width - totalW * fit) / 2;
+  return items.map((item) => {
+    const base = fit * (item.f || 1);
+    const cx = cursor + item.w * fit / 2;
+    cursor += (item.w + gap) * fit;
+    const cy = bottom - item.h * fit / 2;
+    const scale = base * item.device.scale / 100;
+    const natural = dimsOf(item.device);
+    return {
+      device: item.device,
+      cx: cx + item.device.x / 100 * width,
+      cy: cy + item.device.y / 100 * height,
+      scale,
+      rotation: item.device.rotation * Math.PI / 180,
+      w: natural.w,
+      h: natural.h
+    };
+  });
+}
+
+function drawOrder() {
+  return [...placements].sort((a, b) => (a.device.id === state.selectedId) - (b.device.id === state.selectedId));
+}
+
+/* ---------- Scene ---------- */
+
+function paintBackground(c, width, height) {
+  if (state.background === 'transparent') return;
+  if (state.background === 'image' && state.backgroundImage) {
+    drawCover(c, state.backgroundImage, 0, 0, width, height);
+    return;
+  }
+  if (state.background === 'plain') {
+    c.fillStyle = state.color;
+    c.fillRect(0, 0, width, height);
+    return;
+  }
+  const { stops } = GRADIENTS[state.gradient];
+  const gradient = c.createLinearGradient(0, 0, width, height);
+  stops.forEach((color, i) => gradient.addColorStop(i / (stops.length - 1), color));
+  c.fillStyle = gradient;
+  c.fillRect(0, 0, width, height);
+  const glow = c.createRadialGradient(width / 2, height * .45, 0, width / 2, height * .45, Math.max(width, height) * .6);
+  glow.addColorStop(0, 'rgba(255,255,255,.35)');
+  glow.addColorStop(1, 'rgba(255,255,255,0)');
+  c.fillStyle = glow;
+  c.fillRect(0, 0, width, height);
+}
+
+function drawScene(c, width, height, k, preview) {
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.clearRect(0, 0, width * k, height * k);
+  c.imageSmoothingEnabled = true;
+  c.imageSmoothingQuality = 'high';
+  c.setTransform(k, 0, 0, k, 0, 0);
+  paintBackground(c, width, height);
+  placements = computeLayout(width, height);
+  drawOrder().forEach((p) => {
+    const d = p.device;
+    c.save();
+    c.translate(p.cx, p.cy);
+    c.rotate(p.rotation);
+    c.scale(p.scale, p.scale);
+    const quad = drawDevice3D(c, p, k, preview);
+    if (preview && state.devices.length > 1 && d.id === state.selectedId) {
+      c.setLineDash([10 / p.scale, 8 / p.scale]);
+      c.lineWidth = 2 / p.scale;
+      c.strokeStyle = 'rgba(0, 240, 200, .95)';
+      c.beginPath();
+      quad.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
+      c.closePath();
+      c.stroke();
+    }
+    c.restore();
+    const cos = Math.cos(p.rotation), sin = Math.sin(p.rotation);
+    p.poly = quad.map(([x, y]) => [p.cx + p.scale * (x * cos - y * sin), p.cy + p.scale * (x * sin + y * cos)]);
+  });
+}
+
+/* ---------- Preview ---------- */
+
+function fitCanvas() {
+  const { width, height } = formats[state.format];
+  const full = document.fullscreenElement === canvasWrap;
+  const availW = Math.max(200, canvasWrap.clientWidth - (full ? 0 : 2 * 0.05 * canvasWrap.clientWidth));
+  const availH = full ? canvasWrap.clientHeight : Math.max(360, window.innerHeight - 230);
+  const cssW = Math.floor(Math.min(availW, availH * width / height, full ? Infinity : 900));
+  const cssH = Math.round(cssW * height / width);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.style.width = `${cssW}px`;
+  canvas.style.height = `${cssH}px`;
+  const pxW = Math.round(cssW * dpr);
+  // Assigning width/height clears the canvas, so only touch them when the size changes.
+  const pxH = Math.round(cssH * dpr);
+  if (canvas.width !== pxW || canvas.height !== pxH) { canvas.width = pxW; canvas.height = pxH; }
+}
+
+function renderPreview() {
+  const { width, height } = formats[state.format];
+  drawScene(ctx, width, height, canvas.width / width, true);
+}
+
+function render() {
+  canvas.classList.toggle('transparent', state.background === 'transparent');
+  $('#colorRow').style.opacity = state.background === 'transparent' ? '.45' : '1';
+  $('#colorRow').style.pointerEvents = state.background === 'transparent' ? 'none' : 'auto';
+  $('#backgroundUpload').style.display = state.background === 'image' ? 'flex' : 'none';
+  fitCanvas();
+  renderPreview();
+  renderDeviceList();
+  syncControls();
+}
+
+function redraw() {
+  renderPreview();
+  syncControls();
+}
+
+/* ---------- Sidebar ---------- */
+
+function renderDeviceList() {
+  const list = $('#deviceList');
+  list.innerHTML = '';
+  state.devices.forEach((device, index) => {
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = `device-card ${device.id === state.selectedId ? 'active' : ''}`;
+    const icon = document.createElement('span');
+    icon.className = 'device-card-icon msr';
+    icon.textContent = { phone: 'smartphone', desktop: 'laptop_mac', monitor: 'desktop_mac' }[device.type];
+    const copy = document.createElement('span');
+    copy.className = 'device-card-copy';
+    const title = document.createElement('strong');
+    title.textContent = `${LABELS[device.type]} ${index + 1}`;
+    const sub = document.createElement('small');
+    sub.textContent = device.image ? device.fileName : 'No screenshot yet';
+    copy.append(title, sub);
+    card.append(icon, copy);
+    card.addEventListener('click', () => selectDevice(device.id));
+    if (state.devices.length > 1) {
+      const remove = document.createElement('span');
+      remove.className = 'remove-device msr';
+      remove.setAttribute('role', 'button');
+      remove.setAttribute('aria-label', `Remove ${title.textContent}`);
+      remove.textContent = 'close';
+      remove.addEventListener('click', (event) => { event.stopPropagation(); removeDevice(device.id); });
+      card.append(remove);
+    }
+    list.append(card);
+  });
+}
+
+function syncControls() {
+  const device = selectedDevice();
+  document.querySelectorAll('.segment').forEach((item) => item.classList.toggle('active', item.dataset.device === device.type));
+  const x = Math.round(device.x);
+  const y = Math.round(device.y);
+  $('#scaleRange').value = device.scale;
+  $('#rotationRange').value = device.rotation;
+  $('#positionXRange').value = x;
+  $('#positionYRange').value = y;
+  $('#depthRange').value = device.depth;
+  $('#tiltRange').value = device.tilt;
+  $('#pitchRange').value = device.pitch;
+  $('#perspRange').value = device.persp;
+  $('#pitchValue').textContent = `${device.pitch}°`;
+  $('#perspValue').textContent = `${device.persp}`;
+  $('#depthValue').textContent = `${device.depth}`;
+  $('#tiltValue').textContent = `${device.tilt}°`;
+  $('#orientationRow').style.display = device.type === 'phone' ? 'block' : 'none';
+  document.querySelectorAll('[data-orient]').forEach((item) => item.classList.toggle('active', (item.dataset.orient === 'landscape') === device.landscape));
+  document.querySelectorAll('.gradient-chip').forEach((chip, i) => chip.classList.toggle('active', i === state.gradient));
+  $('#gradientPresets').style.display = state.background === 'gradient' ? 'flex' : 'none';
+  const st = state.status;
+  $('#statusToggle').checked = st.on;
+  $('#statusFields').classList.toggle('off', !st.on);
+  $('#statusTime').value = st.time;
+  $('#statusBgAuto').checked = st.autoBg;
+  $('#statusBg').value = st.bg;
+  $('#statusBg').disabled = st.autoBg;
+  $('#batteryRange').value = st.battery;
+  $('#notifRange').value = st.notifs;
+  $('#batteryValue').textContent = `${st.battery}%`;
+  $('#notifValue').textContent = st.notifs ? 'on' : 'off';
+  $('#scaleValue').textContent = `${device.scale}%`;
+  $('#rotationValue').textContent = `${device.rotation}°`;
+  $('#positionXValue').textContent = `${x}%`;
+  $('#positionYValue').textContent = `${y}%`;
+  $('#fileName').textContent = device.fileName || 'PNG, JPG, WebP or GIF · max 20 MB';
+  const ideal = idealFor(device);
+  $('#sizeHint').innerHTML = `<strong>Ideal size for this ${LABELS[device.type].toLowerCase()}</strong><span>${ideal.size}</span><small>In Chrome DevTools (Ctrl+Shift+M, Responsive), set <b>${ideal.chrome}</b>, then ⋮ → Capture screenshot.${bandHeight(device) ? ' Capture the page only: the status bar gets its own background above it.' : ''} Other sizes are centered and cropped.</small>`;
+  const off = device.image && Math.abs(device.image.naturalWidth / device.image.naturalHeight / ideal.ratio - 1) > .03;
+  $('#sizeHint').classList.toggle('warn', Boolean(off));
+  $('#imageDimensions').textContent = device.image ? `${device.image.naturalWidth} × ${device.image.naturalHeight} px${off ? ' · will be cropped' : ' · perfect fit'}` : '';
+  $('#previewSize').textContent = `${state.devices.length} device${state.devices.length === 1 ? '' : 's'} · ${formats[state.format].label}`;
+}
+
+function selectDevice(id) {
+  state.selectedId = id;
+  renderDeviceList();
+  syncControls();
+  renderPreview();
+}
+
+function removeDevice(id) {
+  state.devices = state.devices.filter((device) => device.id !== id);
+  if (state.selectedId === id) state.selectedId = state.devices[0].id;
+  render();
+}
+
+function addDevice(type) {
+  const device = newDevice(state.nextId++, type);
+  state.devices.push(device);
+  state.selectedId = device.id;
+  render();
+  showToast(`${LABELS[type]} beamed in. Feed it a screenshot!`);
+}
+
+async function loadFile(file, device = selectedDevice()) {
+  if (!file || !file.type.startsWith('image/')) return showToast('Please choose a PNG, JPG, WebP or GIF image.');
+  if (file.size > MAX_FILE_SIZE) return showToast('That image is larger than 20 MB.');
+  try {
+    device.image = await loadImage(file);
+    Object.assign(device, sampleTop(device.image));
+  } catch {
+    return showToast('That image could not be read.');
+  }
+  device.fileName = file.name;
+  state.selectedId = device.id;
+  render();
+  showToast('Pixels received. Looking sharp!');
+}
+
+fileInput.addEventListener('change', (event) => { loadFile(event.target.files[0]); event.target.value = ''; });
+['dragenter', 'dragover'].forEach((name) => dropzone.addEventListener(name, (event) => { event.preventDefault(); dropzone.classList.add('dragover'); }));
+['dragleave', 'drop'].forEach((name) => dropzone.addEventListener(name, (event) => { event.preventDefault(); dropzone.classList.remove('dragover'); }));
+dropzone.addEventListener('drop', (event) => loadFile(event.dataTransfer.files[0]));
+$('#addPhoneButton').addEventListener('click', () => addDevice('phone'));
+$('#addDesktopButton').addEventListener('click', () => addDevice('desktop'));
+$('#statusToggle').addEventListener('change', (event) => { state.status.on = event.target.checked; redraw(); });
+$('#statusBgAuto').addEventListener('change', (event) => { state.status.autoBg = event.target.checked; redraw(); });
+$('#statusBg').addEventListener('input', (event) => { state.status.bg = event.target.value; redraw(); });
+$('#statusTime').addEventListener('input', (event) => { if (event.target.value) { state.status.time = event.target.value; redraw(); } });
+$('#batteryRange').addEventListener('input', (event) => { state.status.battery = Number(event.target.value); redraw(); });
+$('#notifRange').addEventListener('input', (event) => { state.status.notifs = Number(event.target.value); redraw(); });
+$('#addMonitorButton').addEventListener('click', () => addDevice('monitor'));
+document.querySelectorAll('[data-orient]').forEach((button) => button.addEventListener('click', () => {
+  selectedDevice().landscape = button.dataset.orient === 'landscape';
+  redraw();
+}));
+GRADIENTS.forEach((g, i) => {
+  const chip = document.createElement('button');
+  chip.type = 'button';
+  chip.className = 'gradient-chip';
+  chip.title = g.name;
+  chip.style.background = `linear-gradient(135deg, ${g.stops.join(', ')})`;
+  chip.addEventListener('click', () => { state.gradient = i; redraw(); });
+  $('#gradientPresets').append(chip);
+});
+const VIEWS = {
+  flat: { tilt: 0, pitch: 0, depth: 0, rotation: 0 },
+  left: { tilt: -32, pitch: 8, depth: 45, rotation: 0 },
+  right: { tilt: 32, pitch: 8, depth: 45, rotation: 0 },
+  back: { tilt: 0, pitch: 38, depth: 45, rotation: 0 },
+  hero: { tilt: -24, pitch: 22, depth: 55, rotation: -6 }
+};
+document.querySelectorAll('[data-view]').forEach((button) => button.addEventListener('click', () => {
+  Object.assign(selectedDevice(), VIEWS[button.dataset.view]);
+  redraw();
+}));
+$('#surpriseButton').addEventListener('click', () => {
+  state.background = 'gradient';
+  state.gradient = Math.floor(Math.random() * GRADIENTS.length);
+  document.querySelectorAll('.background-option').forEach((item) => item.classList.toggle('active', item.dataset.background === 'gradient'));
+  state.devices.forEach((device) => {
+    device.rotation = Math.round(Math.random() * 16 - 8);
+    device.tilt = Math.round(Math.random() * 60 - 30);
+    device.pitch = Math.round(Math.random() * 40 - 10);
+    device.depth = Math.round(25 + Math.random() * 45);
+  });
+  render();
+  showToast(['Boom! Fresh vibes.', 'Gravity is optional.', 'Chaos, but make it pretty.', 'Plot twist!'][Math.floor(Math.random() * 4)]);
+});
+
+document.querySelectorAll('.segment').forEach((button) => button.addEventListener('click', () => {
+  selectedDevice().type = button.dataset.device;
+  render();
+}));
+document.querySelectorAll('.background-option').forEach((button) => button.addEventListener('click', () => {
+  document.querySelectorAll('.background-option').forEach((item) => item.classList.remove('active'));
+  button.classList.add('active');
+  state.background = button.dataset.background;
+  render();
+}));
+$('#backgroundColor').addEventListener('input', (event) => {
+  state.color = event.target.value;
+  $('#colorValue').textContent = state.color.toUpperCase();
+  if (state.background === 'gradient' || state.background === 'transparent') {
+    state.background = 'plain';
+    document.querySelectorAll('.background-option').forEach((item) => item.classList.toggle('active', item.dataset.background === 'plain'));
+    render();
+  } else redraw();
+});
+backgroundInput.addEventListener('change', async (event) => {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if (!file || !file.type.startsWith('image/')) return showToast('Please choose a PNG, JPG or WebP background image.');
+  if (file.size > MAX_FILE_SIZE) return showToast('That background image is larger than 20 MB.');
+  try {
+    state.backgroundImage = await loadImage(file);
+  } catch {
+    return showToast('That image could not be read.');
+  }
+  $('#backgroundFileName').textContent = file.name;
+  state.background = 'image';
+  document.querySelectorAll('.background-option').forEach((item) => item.classList.toggle('active', item.dataset.background === 'image'));
+  render();
+  showToast('Personal background added.');
+});
+
+[['#depthRange', 'depth'], ['#tiltRange', 'tilt'], ['#pitchRange', 'pitch'], ['#perspRange', 'persp'], ['#scaleRange', 'scale'], ['#rotationRange', 'rotation'], ['#positionXRange', 'x'], ['#positionYRange', 'y']].forEach(([selector, key]) => {
+  $(selector).addEventListener('input', (event) => { selectedDevice()[key] = Number(event.target.value); redraw(); });
+});
+document.querySelectorAll('.format-option').forEach((button) => button.addEventListener('click', () => {
+  document.querySelectorAll('.format-option').forEach((item) => item.classList.remove('active'));
+  button.classList.add('active');
+  state.format = button.dataset.format;
+  render();
+}));
+
+$('#resetButton').addEventListener('click', () => {
+  Object.assign(state, {
+    background: 'gradient', gradient: 0, color: DEFAULT_COLOR, format: 'portrait', backgroundImage: null,
+    selectedId: 1, nextId: 2, status: defaultStatus(), devices: [newDevice(1, 'phone')]
+  });
+  $('#backgroundFileName').textContent = 'No image selected';
+  $('#backgroundColor').value = DEFAULT_COLOR;
+  $('#colorValue').textContent = DEFAULT_COLOR.toUpperCase();
+  document.querySelectorAll('.background-option').forEach((item) => item.classList.toggle('active', item.dataset.background === 'gradient'));
+  document.querySelectorAll('.format-option').forEach((item) => item.classList.toggle('active', item.dataset.format === 'portrait'));
+  render();
+  showToast('Back to a clean slate.');
+});
+
+$('#fullscreenButton').addEventListener('click', () => {
+  if (document.fullscreenElement) document.exitFullscreen();
+  else if (canvasWrap.requestFullscreen) canvasWrap.requestFullscreen();
+});
+document.addEventListener('fullscreenchange', () => { fitCanvas(); renderPreview(); });
+new ResizeObserver(() => {
+  if (document.fullscreenElement) return;
+  fitCanvas();
+  renderPreview();
+}).observe(canvasWrap);
+window.addEventListener('resize', () => { fitCanvas(); renderPreview(); });
+
+/* ---------- Direct manipulation: drag devices on the preview ---------- */
+
+function pointerToFormat(event) {
+  const rect = canvas.getBoundingClientRect();
+  const { width, height } = formats[state.format];
+  return { x: (event.clientX - rect.left) / rect.width * width, y: (event.clientY - rect.top) / rect.height * height, rect };
+}
+
+function insidePolygon(point, poly) {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i], [xj, yj] = poly[j];
+    if ((yi > point.y) !== (yj > point.y) && point.x < (xj - xi) * (point.y - yi) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+
+function hitTest(point) {
+  const order = drawOrder();
+  for (let i = order.length - 1; i >= 0; i--) {
+    if (order[i].poly && insidePolygon(point, order[i].poly)) return order[i].device;
+  }
+  return null;
+}
+
+let drag = null;
+canvas.addEventListener('pointerdown', (event) => {
+  const hit = hitTest(pointerToFormat(event));
+  if (!hit) return;
+  canvas.setPointerCapture(event.pointerId);
+  if (hit.id !== state.selectedId) selectDevice(hit.id);
+  drag = { device: hit, startX: event.clientX, startY: event.clientY, x: hit.x, y: hit.y };
+  canvas.style.cursor = 'grabbing';
+});
+canvas.addEventListener('pointermove', (event) => {
+  if (!drag) {
+    canvas.style.cursor = hitTest(pointerToFormat(event)) ? 'grab' : '';
+    return;
+  }
+  const rect = canvas.getBoundingClientRect();
+  const clamp = (value) => Math.max(-60, Math.min(60, value));
+  drag.device.x = clamp(drag.x + (event.clientX - drag.startX) / rect.width * 100);
+  drag.device.y = clamp(drag.y + (event.clientY - drag.startY) / rect.height * 100);
+  redraw();
+});
+['pointerup', 'pointercancel'].forEach((name) => canvas.addEventListener(name, () => { drag = null; canvas.style.cursor = ''; }));
+
+canvas.addEventListener('dragover', (event) => event.preventDefault());
+canvas.addEventListener('drop', (event) => {
+  event.preventDefault();
+  const target = hitTest(pointerToFormat(event)) || selectedDevice();
+  loadFile(event.dataTransfer.files[0], target);
+});
+
+/* ---------- Export ---------- */
+
+// Renders the full-size mockup into a new canvas (shared by the PNG download and the Figma plugin).
+async function renderExport() {
+  if (document.fonts && document.fonts.ready) await document.fonts.ready;
+  const { width, height } = formats[state.format];
+  const out = document.createElement('canvas');
+  out.width = width * EXPORT_SCALE;
+  out.height = height * EXPORT_SCALE;
+  const saved = placements;
+  drawScene(out.getContext('2d'), width, height, EXPORT_SCALE, false);
+  placements = saved;
+  return out;
+}
+
+async function exportPng() {
+  const out = await renderExport();
+  if (window.MOCKUP_PLUGIN) return window.MOCKUP_PLUGIN.insert(out, `mockup.lab · ${state.format}`);
+  out.toBlob((blob) => {
+    if (!blob) return showToast('Export failed. Try a smaller format.');
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.download = `mockuplab-${state.format}-${out.width}x${out.height}.png`;
+    link.href = url;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 2000);
+    showToast(`Launched! ${out.width} × ${out.height} px.`);
+  }, 'image/png');
+}
+$('#downloadButton').addEventListener('click', exportPng);
+
+render();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(renderPreview);
+if (document.fonts) {
+  document.fonts.load(`24px ${ICON_FONT}`, 'wifi').then(() => {
+    iconsReady = document.fonts.check(`24px ${ICON_FONT}`, 'wifi');
+    renderPreview();
+  }).catch(() => {});
+}
+
+</script>
+<script>
+// Loaded after app.js: adds the Figma buttons and handles messages from code.js.
+(() => {
+  document.querySelector('#downloadButton').innerHTML = '<span class="msr" aria-hidden="true">add_photo_alternate</span> Insert into Figma';
+
+  const grab = document.createElement('button');
+  grab.type = 'button';
+  grab.className = 'grab-button';
+  grab.disabled = true;
+  grab.innerHTML = '<span class="msr" aria-hidden="true">crop_free</span> <span class="grab-label">Select a frame in Figma</span>';
+  document.querySelector('#dropzone').before(grab);
+  const label = grab.querySelector('.grab-label');
+
+  const style = document.createElement('style');
+  style.textContent = `
+    .grab-button { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 10px; padding: 12px; color: #07060f; background: linear-gradient(135deg, var(--cyan), var(--violet)); border: 0; border-radius: 12px; font-weight: 700; font-size: 12px; box-shadow: 0 0 18px rgba(0, 240, 200, .35); transition: .2s; }
+    .grab-button:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 0 26px rgba(0, 240, 200, .6); }
+    .grab-button:disabled { color: var(--muted); background: rgba(255, 255, 255, .06); box-shadow: none; cursor: default; }
+    .grab-label { overflow: hidden; max-width: 220px; text-overflow: ellipsis; white-space: nowrap; }
+  `;
+  document.head.append(style);
+
+  grab.addEventListener('click', () => {
+    // Ask Figma for the frame at the width that fits the selected device best.
+    const targetWidth = parseInt(idealFor(selectedDevice()).size, 10);
+    grab.disabled = true;
+    label.textContent = 'Grabbing frame…';
+    parent.postMessage({ pluginMessage: { type: 'grab', targetWidth } }, '*');
+  });
+
+  window.addEventListener('message', (event) => {
+    const msg = event.data && event.data.pluginMessage;
+    if (!msg) return;
+    if (msg.type === 'selection') {
+      grab.disabled = !msg.name;
+      label.textContent = msg.name ? `Use frame “${msg.name}”` : 'Select a frame in Figma';
+    } else if (msg.type === 'frame') {
+      grab.disabled = false;
+      label.textContent = `Use frame “${msg.name}”`;
+      loadFile(new File([msg.bytes], `${msg.name}.png`, { type: 'image/png' }));
+    } else if (msg.type === 'inserted') {
+      showToast('Mockup dropped into your Figma page!');
+    } else if (msg.type === 'error') {
+      grab.disabled = false;
+      showToast(msg.message);
+    }
+  });
+  parent.postMessage({ pluginMessage: { type: 'ready' } }, '*');
+})();
+
+</script>
+  </body>
+</html>
