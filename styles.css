@@ -217,3 +217,10 @@ body.resizing { cursor: col-resize; user-select: none; }
 ::-webkit-scrollbar-thumb { background: var(--line-2); border: 2px solid transparent; border-radius: 8px; background-clip: padding-box; }
 ::-webkit-scrollbar-thumb:hover { background-color: #4a4d55; }
 ::-webkit-scrollbar-button { display: none; height: 0; }
+
+.file-label { margin-top: 12px; }
+#gifNote { margin-top: 8px; }
+
+/* Preview only: the settings panel is hidden and the preview fills the window */
+body.preview-only .sidebar, body.preview-only .sidebar-resizer { display: none; }
+body.preview-only .workspace { grid-template-columns: 1fr; }

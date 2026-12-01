@@ -8,5 +8,8 @@ window.MOCKUP_PLUGIN = {
         pluginMessage: { type: 'insert', bytes, name, width: canvas.width / EXPORT_SCALE, height: canvas.height / EXPORT_SCALE }
       }, '*');
     }, 'image/png');
+  },
+  insertBytes(bytes, width, height, name) {
+    parent.postMessage({ pluginMessage: { type: 'insert', bytes, name, width, height } }, '*');
   }
 };

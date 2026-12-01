@@ -3,16 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>mockup.lab — Mockup creator</title>
+    <title>Mockup Creator — Device mockups in 3D</title>
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
     <div class="app-shell">
       <header class="topbar">
-        <a class="brand" href="#" aria-label="mockup.lab home">
+        <a class="brand" href="#" aria-label="Mockup Creator home">
           <span class="brand-mark"><img src="favicon.svg" alt="" /></span>
-          <span>mockup<em>.lab</em></span>
+          <span>Mockup <em>Creator</em></span>
         </a>
         <div class="topbar-actions">
           <span class="saved-status"><span class="status-dot"></span> Processed locally</span>
@@ -40,6 +40,10 @@
               <span class="file-name" id="fileName">PNG, JPG, WebP or GIF · max 20 MB</span>
             </label>
             <div class="size-hint" id="sizeHint"></div>
+            <label class="range-row" id="scrollRow" title="Or use the mouse wheel over the device">
+              <span>Scroll <output id="scrollValue">0%</output></span>
+              <input id="scrollRange" type="range" min="0" max="100" value="0" />
+            </label>
           </section>
 
           <section class="control-section">
@@ -169,6 +173,12 @@
               <button class="format-option" data-format="story"><strong>9:16</strong><small>Story</small></button>
               <button class="format-option" data-format="landscape"><strong>16:9</strong><small>Landscape</small></button>
             </div>
+            <div class="mini-label file-label">File</div>
+            <div class="segmented-control" role="group" aria-label="File type">
+              <button class="segment active" data-export="png"><span class="msr" aria-hidden="true">image</span> PNG</button>
+              <button class="segment" data-export="gif"><span class="msr" aria-hidden="true">animation</span> GIF · auto scroll</button>
+            </div>
+            <p class="field-note" id="gifNote" style="display: none">The screens scroll down and back up in a loop. Fixed layers and the status bar stay in place.</p>
           </section>
 
           <p class="privacy-note"><span class="msr" aria-hidden="true">lock</span> Images are processed locally and never uploaded.</p>

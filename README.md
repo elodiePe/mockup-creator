@@ -1,4 +1,4 @@
-# mockup.lab
+# Mockup Creator
 
 A small, local-only mockup creator. Upload a screenshot, select a phone or desktop frame, choose a background, tune the scale/rotation, and export a PNG.
 
@@ -64,18 +64,22 @@ The published address is:
 
 No package installation or build step is required.
 
+### PNG or animated GIF
+
+Under **Export size → File**, choose **PNG** for a still image or **GIF · auto scroll**: every screen taller than its device scrolls down and back up in a loop, while the status bar and fixed layers stay in place. GIFs are rendered at half size to keep the file light.
+
 ## Figma plugin
 
-The `figma-plugin/` folder turns mockup.lab into a Figma plugin with the same editor:
+The `figma-plugin/` folder turns Mockup Creator into a Figma plugin with the same editor:
 
-- **Use frame**: select a frame in Figma and send it straight to the selected device's screen (exported at the ideal width for that device).
+- **Use frame**: select a frame in Figma and send it to the selected device's screen. Like a responsive page, the design is laid out again at the device's width (constraints and auto layout reflow on a temporary copy), so your frame is never changed. A taller design scrolls inside the screen (mouse wheel over the device, or the Scroll slider), and layers set to *Fix position when scrolling* stay in place.
 - **Insert into Figma**: the finished mockup is placed on the current page as an image.
 
 ### Install it (Figma desktop app)
 
 1. In Figma, open **Plugins → Development → Import plugin from manifest…**
 2. Choose `figma-plugin/manifest.json` from this project.
-3. Run it from **Plugins → Development → mockup.lab**.
+3. Run it from **Plugins → Development → Mockup Creator**.
 
 ### After changing the web app
 

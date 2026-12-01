@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>mockup.lab — Mockup creator</title>
+    <title>Mockup Creator — Device mockups in 3D</title>
     
     <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
@@ -226,14 +226,21 @@ body.resizing { cursor: col-resize; user-select: none; }
 ::-webkit-scrollbar-thumb:hover { background-color: #4a4d55; }
 ::-webkit-scrollbar-button { display: none; height: 0; }
 
+.file-label { margin-top: 12px; }
+#gifNote { margin-top: 8px; }
+
+/* Preview only: the settings panel is hidden and the preview fills the window */
+body.preview-only .sidebar, body.preview-only .sidebar-resizer { display: none; }
+body.preview-only .workspace { grid-template-columns: 1fr; }
+
 </style>
   </head>
   <body>
     <div class="app-shell">
       <header class="topbar">
-        <a class="brand" href="#" aria-label="mockup.lab home">
+        <a class="brand" href="#" aria-label="Mockup Creator home">
           <span class="brand-mark"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTUiIGZpbGw9IiM0YzgyZmYiLz4KICA8cGF0aCBkPSJNMTggNDRWMjFsMTQgMTUgMTQtMTV2MjMiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPC9zdmc+Cg==" alt="" /></span>
-          <span>mockup<em>.lab</em></span>
+          <span>Mockup <em>Creator</em></span>
         </a>
         <div class="topbar-actions">
           <span class="saved-status"><span class="status-dot"></span> Processed locally</span>
@@ -261,6 +268,10 @@ body.resizing { cursor: col-resize; user-select: none; }
               <span class="file-name" id="fileName">PNG, JPG, WebP or GIF · max 20 MB</span>
             </label>
             <div class="size-hint" id="sizeHint"></div>
+            <label class="range-row" id="scrollRow" title="Or use the mouse wheel over the device">
+              <span>Scroll <output id="scrollValue">0%</output></span>
+              <input id="scrollRange" type="range" min="0" max="100" value="0" />
+            </label>
           </section>
 
           <section class="control-section">
@@ -390,6 +401,12 @@ body.resizing { cursor: col-resize; user-select: none; }
               <button class="format-option" data-format="story"><strong>9:16</strong><small>Story</small></button>
               <button class="format-option" data-format="landscape"><strong>16:9</strong><small>Landscape</small></button>
             </div>
+            <div class="mini-label file-label">File</div>
+            <div class="segmented-control" role="group" aria-label="File type">
+              <button class="segment active" data-export="png"><span class="msr" aria-hidden="true">image</span> PNG</button>
+              <button class="segment" data-export="gif"><span class="msr" aria-hidden="true">animation</span> GIF · auto scroll</button>
+            </div>
+            <p class="field-note" id="gifNote" style="display: none">The screens scroll down and back up in a loop. Fixed layers and the status bar stay in place.</p>
           </section>
 
           <p class="privacy-note"><span class="msr" aria-hidden="true">lock</span> Images are processed locally and never uploaded.</p>
@@ -427,12 +444,15 @@ window.MOCKUP_PLUGIN = {
         pluginMessage: { type: 'insert', bytes, name, width: canvas.width / EXPORT_SCALE, height: canvas.height / EXPORT_SCALE }
       }, '*');
     }, 'image/png');
+  },
+  insertBytes(bytes, width, height, name) {
+    parent.postMessage({ pluginMessage: { type: 'insert', bytes, name, width, height } }, '*');
   }
 };
 
 </script>
 <script>
-// mockup.lab — one canvas renderer drives both the live preview and the PNG export,
+// Mockup Creator — one canvas renderer drives both the live preview and the PNG export,
 // so what you see is exactly what you download.
 
 const MAX_FILE_SIZE = 20 * 1024 * 1024;
@@ -480,6 +500,7 @@ const state = {
   status: defaultStatus(),
   color: DEFAULT_COLOR,
   format: 'portrait',
+  exportType: 'png',
   backgroundImage: null,
   selectedId: 1,
   nextId: 2,
@@ -537,7 +558,8 @@ function pathRoundRect(c, x, y, w, h, r) {
   c.roundRect(x, y, w, h, r);
 }
 
-function drawCover(c, image, x, y, w, h) {
+// Fills the box with the image. `alignTop` keeps the top of a screen design and crops only the bottom.
+function drawCover(c, image, x, y, w, h, alignTop = false) {
   const ratio = image.naturalWidth / image.naturalHeight;
   const target = w / h;
   let sw = image.naturalWidth;
@@ -545,7 +567,7 @@ function drawCover(c, image, x, y, w, h) {
   let sx = 0;
   let sy = 0;
   if (ratio > target) { sw = sh * target; sx = (image.naturalWidth - sw) / 2; }
-  else { sh = sw / target; sy = (image.naturalHeight - sh) / 2; }
+  else { sh = sw / target; sy = alignTop ? 0 : (image.naturalHeight - sh) / 2; }
   c.drawImage(image, sx, sy, sw, sh, x, y, w, h);
 }
 
@@ -834,7 +856,7 @@ function outlinesOf(device) {
 
 // Flat render of the device front, cached until something that affects it changes.
 function frontTexture(device, w, h, res, preview) {
-  const key = [iconsReady, device.type, device.landscape, res.toFixed(3), preview, JSON.stringify(state.status), device.barColor, device.barLight].join('|');
+  const key = [iconsReady, device.scroll, device.layerVersion, device.type, device.landscape, res.toFixed(3), preview, JSON.stringify(state.status), device.barColor, device.barLight].join('|');
   const cache = device._tex;
   if (cache && cache.key === key && cache.image === device.image) return cache.canvas;
   const tex = document.createElement('canvas');
@@ -1305,7 +1327,44 @@ function drawScreen(c, device, x, y, w, h, dark, preview) {
     c.fillStyle = bandColor(device);
     c.fillRect(x, y, w, band);
   }
-  drawCover(c, device.image, x, y + band, w, h - band);
+  // The screenshot always fills the width. A taller one scrolls inside the screen; a shorter one
+  // leaves the rest of the screen in the color of its bottom edge.
+  const areaY = y + band;
+  const areaH = h - band;
+  const scale = w / device.image.naturalWidth;
+  const drawH = device.image.naturalHeight * scale;
+  c.save();
+  c.beginPath();
+  c.rect(x, areaY, w, areaH);
+  c.clip();
+  if (drawH > areaH) {
+    c.drawImage(device.image, x, areaY - (drawH - areaH) * (device.scroll || 0), w, drawH);
+  } else {
+    c.fillStyle = device.bottomColor || '#ffffff';
+    c.fillRect(x, areaY, w, areaH);
+    c.drawImage(device.image, x, areaY, w, drawH);
+  }
+  // Layers fixed in the Figma frame stay put while the content scrolls.
+  if (device.fixedTop) c.drawImage(device.fixedTop, x, areaY, w, device.fixedTop.naturalHeight * scale);
+  if (device.fixedBottom) {
+    const fh = device.fixedBottom.naturalHeight * scale;
+    c.drawImage(device.fixedBottom, x, areaY + areaH - fh, w, fh);
+  }
+  c.restore();
+}
+
+// True when the screenshot is taller than the screen, so it can scroll.
+function canScroll(device) {
+  return Boolean(device.image) && device.image.naturalWidth / device.image.naturalHeight < idealFor(device).ratio * .995;
+}
+
+// Called by the Figma plugin with the layers that are fixed when scrolling.
+async function setFixedLayers(device, top, bottom) {
+  const load = (bytes) => (bytes ? loadImage(new Blob([bytes], { type: 'image/png' })) : null);
+  device.fixedTop = await load(top);
+  device.fixedBottom = await load(bottom);
+  device.layerVersion = (device.layerVersion || 0) + 1;
+  render();
 }
 
 // Screenshot size that fills the visible area exactly, as a Chrome DevTools preset.
@@ -1460,18 +1519,23 @@ function drawStatusBar(c, mode, device, x, y, w) {
 // Average color of the top edge of a screenshot, used to blend the bar band with it.
 function sampleTop(image) {
   try {
-    const probe = document.createElement('canvas');
-    probe.width = 16;
-    probe.height = 2;
-    const pc = probe.getContext('2d', { willReadFrequently: true });
-    pc.drawImage(image, 0, 0, image.naturalWidth, Math.max(1, image.naturalHeight * .02), 0, 0, 16, 2);
-    const { data } = pc.getImageData(0, 0, 16, 2);
-    const total = [0, 0, 0];
-    for (let i = 0; i < data.length; i += 4) for (let j = 0; j < 3; j++) total[j] += data[i + j];
-    const [r, g, b] = total.map((v) => Math.round(v / (data.length / 4)));
-    return { barColor: `rgb(${r}, ${g}, ${b})`, barLight: .299 * r + .587 * g + .114 * b < 140 };
+    const strip = Math.max(1, image.naturalHeight * .02);
+    const average = (sy) => {
+      const probe = document.createElement('canvas');
+      probe.width = 16;
+      probe.height = 2;
+      const pc = probe.getContext('2d', { willReadFrequently: true });
+      pc.drawImage(image, 0, sy, image.naturalWidth, strip, 0, 0, 16, 2);
+      const { data } = pc.getImageData(0, 0, 16, 2);
+      const total = [0, 0, 0];
+      for (let i = 0; i < data.length; i += 4) for (let j = 0; j < 3; j++) total[j] += data[i + j];
+      return total.map((v) => Math.round(v / (data.length / 4)));
+    };
+    const [r, g, b] = average(0);
+    const bottom = average(image.naturalHeight - strip);
+    return { barColor: `rgb(${r}, ${g}, ${b})`, barLight: .299 * r + .587 * g + .114 * b < 140, bottomColor: `rgb(${bottom.join(', ')})` };
   } catch {
-    return { barColor: null, barLight: null };
+    return { barColor: null, barLight: null, bottomColor: null };
   }
 }
 
@@ -1649,7 +1713,7 @@ function renderDeviceList() {
 
 function syncControls() {
   const device = selectedDevice();
-  document.querySelectorAll('.segment').forEach((item) => item.classList.toggle('active', item.dataset.device === device.type));
+  document.querySelectorAll('.segment[data-device]').forEach((item) => item.classList.toggle('active', item.dataset.device === device.type));
   const x = Math.round(device.x);
   const y = Math.round(device.y);
   $('#scaleRange').value = device.scale;
@@ -1686,16 +1750,21 @@ function syncControls() {
   $('#positionYValue').textContent = `${y}%`;
   $('#fileName').textContent = device.fileName || 'PNG, JPG, WebP or GIF · max 20 MB';
   const ideal = idealFor(device);
-  const off = device.image && Math.abs(device.image.naturalWidth / device.image.naturalHeight / ideal.ratio - 1) > .03;
+  // Width always fits; only a screenshot taller than the screen loses its bottom.
+  const shape = device.image ? device.image.naturalWidth / device.image.naturalHeight / ideal.ratio - 1 : 0;
+  const off = device.image && shape < -.03;
+  $('#scrollRow').style.display = canScroll(device) ? 'block' : 'none';
+  $('#scrollRange').value = Math.round((device.scroll || 0) * 100);
+  $('#scrollValue').textContent = `${Math.round((device.scroll || 0) * 100)}%`;
   const fit = !device.image ? '' : off
-    ? '<em class="hint-fit warn"><span class="msr">crop</span>Will be cropped</em>'
-    : '<em class="hint-fit"><span class="msr">check_circle</span>Perfect fit</em>';
+    ? '<em class="hint-fit"><span class="msr">swap_vert</span>Scrollable</em>'
+    : '<em class="hint-fit"><span class="msr">check_circle</span>Fits the width</em>';
   $('#sizeHint').innerHTML = `<div class="hint-top"><strong>Screenshot size</strong>${fit}</div>`
     + `<b class="hint-size">${ideal.size}</b>`
     + `<small><span class="msr">devices</span>Chrome DevTools: <b>${ideal.chrome.w} × ${ideal.chrome.h}</b> at DPR <b>${ideal.chrome.dpr}</b></small>`;
   $('#sizeHint').title = 'In Chrome press F12, then Ctrl+Shift+M. Set this width, height and DPR, then pick "Capture screenshot" in the device toolbar menu.';
-  $('#sizeHint').classList.toggle('warn', Boolean(off));
-  $('#imageDimensions').textContent = device.image ? `${device.image.naturalWidth} × ${device.image.naturalHeight} px${off ? ' · will be cropped' : ' · perfect fit'}` : '';
+  $('#sizeHint').classList.remove('warn');
+  $('#imageDimensions').textContent = device.image ? `${device.image.naturalWidth} × ${device.image.naturalHeight} px${off ? ' · scroll to choose the part shown' : ' · fits the width'}` : '';
   $('#previewSize').textContent = `${state.devices.length} device${state.devices.length === 1 ? '' : 's'} · ${formats[state.format].label}`;
 }
 
@@ -1725,7 +1794,8 @@ async function loadFile(file, device = selectedDevice()) {
   if (file.size > MAX_FILE_SIZE) return showToast('That image is larger than 20 MB.');
   try {
     device.image = await loadImage(file);
-    Object.assign(device, sampleTop(device.image));
+    Object.assign(device, sampleTop(device.image), { scroll: 0, fixedTop: null, fixedBottom: null });
+    device.layerVersion = (device.layerVersion || 0) + 1;
   } catch {
     return showToast('That image could not be read.');
   }
@@ -1790,7 +1860,7 @@ $('#surpriseButton').addEventListener('click', () => {
   showToast('Random view applied.');
 });
 
-document.querySelectorAll('.segment').forEach((button) => button.addEventListener('click', () => {
+document.querySelectorAll('.segment[data-device]').forEach((button) => button.addEventListener('click', () => {
   selectedDevice().type = button.dataset.device;
   render();
 }));
@@ -1850,18 +1920,39 @@ $('#resetButton').addEventListener('click', () => {
   showToast('Reset to defaults.');
 });
 
-$('#fullscreenButton').addEventListener('click', () => {
-  if (document.fullscreenElement) document.exitFullscreen();
-  else if (canvasWrap.requestFullscreen) canvasWrap.requestFullscreen();
+// Fullscreen preview. Where the browser refuses it (inside the Figma plugin, for example),
+// the settings panel is hidden instead so the preview fills the window.
+function setPreviewOnly(on) {
+  document.body.classList.toggle('preview-only', on);
+  $('#fullscreenButton .msr').textContent = on ? 'fullscreen_exit' : 'fullscreen';
+  fitCanvas();
+  renderPreview();
+}
+$('#fullscreenButton').addEventListener('click', async () => {
+  if (document.fullscreenElement) return document.exitFullscreen();
+  if (document.body.classList.contains('preview-only')) return setPreviewOnly(false);
+  try {
+    if (!document.fullscreenEnabled || !canvasWrap.requestFullscreen) throw new Error('unavailable');
+    await canvasWrap.requestFullscreen();
+  } catch {
+    setPreviewOnly(true);
+  }
 });
-document.addEventListener('fullscreenchange', () => { fitCanvas(); renderPreview(); });
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && document.body.classList.contains('preview-only')) setPreviewOnly(false);
+});
+document.addEventListener('fullscreenchange', () => {
+  $('#fullscreenButton .msr').textContent = document.fullscreenElement ? 'fullscreen_exit' : 'fullscreen';
+  fitCanvas();
+  renderPreview();
+});
 // Settings panel width: drag the divider, double-click to reset. Remembered per browser.
 (() => {
   const resizer = $('#sidebarResizer');
   const root = document.documentElement;
   const setWidth = (px) => root.style.setProperty('--sidebar-w', `${Math.round(Math.max(240, Math.min(560, px)))}px`);
   try {
-    const saved = Number(localStorage.getItem('mockuplab.sidebar'));
+    const saved = Number(localStorage.getItem('mockupcreator.sidebar'));
     if (saved) setWidth(saved);
   } catch {}
   resizer.addEventListener('pointerdown', (event) => {
@@ -1876,13 +1967,13 @@ document.addEventListener('fullscreenchange', () => { fitCanvas(); renderPreview
     if (!resizer.classList.contains('dragging')) return;
     resizer.classList.remove('dragging');
     document.body.classList.remove('resizing');
-    try { localStorage.setItem('mockuplab.sidebar', parseInt(getComputedStyle(root).getPropertyValue('--sidebar-w'), 10)); } catch {}
+    try { localStorage.setItem('mockupcreator.sidebar', parseInt(getComputedStyle(root).getPropertyValue('--sidebar-w'), 10)); } catch {}
   };
   resizer.addEventListener('pointerup', stop);
   resizer.addEventListener('pointercancel', stop);
   resizer.addEventListener('dblclick', () => {
     root.style.removeProperty('--sidebar-w');
-    try { localStorage.removeItem('mockuplab.sidebar'); } catch {}
+    try { localStorage.removeItem('mockupcreator.sidebar'); } catch {}
   });
 })();
 
@@ -1940,6 +2031,20 @@ canvas.addEventListener('pointermove', (event) => {
 });
 ['pointerup', 'pointercancel'].forEach((name) => canvas.addEventListener(name, () => { drag = null; canvas.style.cursor = ''; }));
 
+// Mouse wheel over a device scrolls its screen content.
+canvas.addEventListener('wheel', (event) => {
+  const device = hitTest(pointerToFormat(event));
+  if (!device || !canScroll(device)) return;
+  event.preventDefault();
+  if (device.id !== state.selectedId) selectDevice(device.id);
+  device.scroll = Math.max(0, Math.min(1, (device.scroll || 0) + event.deltaY / 1500));
+  redraw();
+}, { passive: false });
+$('#scrollRange').addEventListener('input', (event) => {
+  selectedDevice().scroll = Number(event.target.value) / 100;
+  redraw();
+});
+
 canvas.addEventListener('dragover', (event) => event.preventDefault());
 canvas.addEventListener('drop', (event) => {
   event.preventDefault();
@@ -1962,14 +2067,222 @@ async function renderExport() {
   return out;
 }
 
+
+/* ---------- Animated GIF: the screens scroll by themselves ---------- */
+
+const GIF = { scale: .5, fps: 15, holdTop: .8, down: 3, holdBottom: .8, up: 1.6 };
+
+// Grows a byte buffer as the GIF is written.
+class ByteWriter {
+  constructor() { this.buf = new Uint8Array(1 << 20); this.len = 0; }
+  ensure(n) {
+    if (this.len + n <= this.buf.length) return;
+    const next = new Uint8Array(Math.max(this.buf.length * 2, this.len + n));
+    next.set(this.buf.subarray(0, this.len));
+    this.buf = next;
+  }
+  byte(b) { this.ensure(1); this.buf[this.len++] = b; }
+  bytes(list) { this.ensure(list.length); this.buf.set(list, this.len); this.len += list.length; }
+  word(w) { this.byte(w & 255); this.byte((w >> 8) & 255); }
+  text(t) { for (let i = 0; i < t.length; i++) this.byte(t.charCodeAt(i)); }
+  result() { return this.buf.slice(0, this.len); }
+}
+
+// Median-cut palette from sampled RGBA pixels (alpha below 128 is ignored).
+function buildPalette(samples, size) {
+  const colors = [];
+  for (let i = 0; i < samples.length; i += 4) if (samples[i + 3] >= 128) colors.push([samples[i], samples[i + 1], samples[i + 2]]);
+  if (!colors.length) colors.push([255, 255, 255]);
+  let boxes = [colors];
+  while (boxes.length < size) {
+    let best = -1, bestRange = 0, bestChannel = 0;
+    boxes.forEach((box, i) => {
+      if (box.length < 2) return;
+      for (let ch = 0; ch < 3; ch++) {
+        let lo = 255, hi = 0;
+        for (const c of box) { if (c[ch] < lo) lo = c[ch]; if (c[ch] > hi) hi = c[ch]; }
+        if (hi - lo > bestRange) { bestRange = hi - lo; best = i; bestChannel = ch; }
+      }
+    });
+    if (best < 0) break;
+    const box = boxes[best].sort((a, b) => a[bestChannel] - b[bestChannel]);
+    const mid = box.length >> 1;
+    boxes.splice(best, 1, box.slice(0, mid), box.slice(mid));
+  }
+  return boxes.map((box) => [0, 1, 2].map((ch) => Math.round(box.reduce((sum, c) => sum + c[ch], 0) / box.length)));
+}
+
+// Maps RGBA pixels to palette indices, with a cache on 6 bits per channel.
+function makeMapper(palette, transparentIndex) {
+  const cache = new Int16Array(1 << 18).fill(-1);
+  return (data) => {
+    const out = new Uint8Array(data.length / 4);
+    for (let p = 0, i = 0; i < data.length; i += 4, p++) {
+      if (transparentIndex >= 0 && data[i + 3] < 128) { out[p] = transparentIndex; continue; }
+      const key = ((data[i] >> 2) << 12) | ((data[i + 1] >> 2) << 6) | (data[i + 2] >> 2);
+      let index = cache[key];
+      if (index < 0) {
+        let best = Infinity;
+        for (let j = 0; j < palette.length; j++) {
+          const dr = palette[j][0] - data[i], dg = palette[j][1] - data[i + 1], db = palette[j][2] - data[i + 2];
+          const dist = dr * dr * 2 + dg * dg * 4 + db * db * 3;
+          if (dist < best) { best = dist; index = j; }
+        }
+        cache[key] = index;
+      }
+      out[p] = index;
+    }
+    return out;
+  };
+}
+
+// GIF LZW compression of one frame, written as 255-byte sub-blocks.
+function writeLzw(writer, indices, minCodeSize = 8) {
+  const clearCode = 1 << minCodeSize, eoiCode = clearCode + 1;
+  let codeSize = minCodeSize + 1, next = eoiCode + 1, table = new Map();
+  let block = [], cur = 0, bits = 0;
+  const flushByte = (b) => { block.push(b); if (block.length === 255) { writer.byte(255); writer.bytes(block); block = []; } };
+  const emit = (code) => { cur |= code << bits; bits += codeSize; while (bits >= 8) { flushByte(cur & 255); cur >>>= 8; bits -= 8; } };
+  writer.byte(minCodeSize);
+  emit(clearCode);
+  let prefix = indices[0];
+  for (let i = 1; i < indices.length; i++) {
+    const k = indices[i];
+    const key = (prefix << 8) | k;
+    const found = table.get(key);
+    if (found !== undefined) { prefix = found; continue; }
+    emit(prefix);
+    if (next === 4096) {
+      emit(clearCode);
+      next = eoiCode + 1;
+      codeSize = minCodeSize + 1;
+      table = new Map();
+    } else {
+      if (next >= (1 << codeSize)) codeSize++;
+      table.set(key, next++);
+    }
+    prefix = k;
+  }
+  emit(prefix);
+  emit(eoiCode);
+  if (bits > 0) flushByte(cur & 255);
+  if (block.length) { writer.byte(block.length); writer.bytes(block); }
+  writer.byte(0);
+}
+
+const easeInOut = (t) => (t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
+
+// Scroll position (0 to 1) at time t of the loop: pause, scroll down, pause, scroll back up.
+function scrollAt(t) {
+  const { holdTop, down, holdBottom, up } = GIF;
+  if (t < holdTop) return 0;
+  if (t < holdTop + down) return easeInOut((t - holdTop) / down);
+  if (t < holdTop + down + holdBottom) return 1;
+  return 1 - easeInOut(Math.min(1, (t - holdTop - down - holdBottom) / up));
+}
+
+async function renderGif(onProgress) {
+  if (document.fonts && document.fonts.ready) await document.fonts.ready;
+  const { width, height } = formats[state.format];
+  const w = Math.round(width * GIF.scale), h = Math.round(height * GIF.scale);
+  const frameCanvas = document.createElement('canvas');
+  frameCanvas.width = w;
+  frameCanvas.height = h;
+  const fc = frameCanvas.getContext('2d', { willReadFrequently: true });
+  const scrollers = state.devices.filter(canScroll);
+  const saved = { placements, scrolls: scrollers.map((d) => d.scroll || 0) };
+  const total = GIF.holdTop + GIF.down + GIF.holdBottom + GIF.up;
+  const count = Math.round(total * GIF.fps);
+  const frameAt = (i) => {
+    const s = scrollAt(i / GIF.fps);
+    scrollers.forEach((d) => { d.scroll = s; });
+    drawScene(fc, width, height, GIF.scale, false);
+    return fc.getImageData(0, 0, w, h).data;
+  };
+  try {
+    // Palette from a few frames spread over the animation.
+    const transparent = state.background === 'transparent';
+    const picks = [0, .25, .5, .75, .95].map((f) => Math.round(f * (count - 1)));
+    const sample = [];
+    picks.forEach((i) => { const data = frameAt(i); for (let p = 0; p < data.length; p += 4 * 7) sample.push(data[p], data[p + 1], data[p + 2], data[p + 3]); });
+    const palette = buildPalette(sample, transparent ? 255 : 256);
+    while (palette.length < 256) palette.push([0, 0, 0]);
+    const transparentIndex = transparent ? 255 : -1;
+    const toIndices = makeMapper(transparent ? palette.slice(0, 255) : palette, transparentIndex);
+
+    const gif = new ByteWriter();
+    gif.text('GIF89a');
+    gif.word(w);
+    gif.word(h);
+    gif.bytes([0xf7, 0, 0]);
+    palette.forEach((c) => gif.bytes(c));
+    gif.bytes([0x21, 0xff, 0x0b]);
+    gif.text('NETSCAPE2.0');
+    gif.bytes([3, 1, 0, 0, 0]);
+    const delay = Math.round(100 / GIF.fps);
+    for (let i = 0; i < count; i++) {
+      const indices = toIndices(frameAt(i));
+      gif.bytes([0x21, 0xf9, 4, transparent ? 0x09 : 0x04]);
+      gif.word(delay);
+      gif.bytes([transparent ? 255 : 0, 0]);
+      gif.byte(0x2c);
+      gif.word(0);
+      gif.word(0);
+      gif.word(w);
+      gif.word(h);
+      gif.byte(0);
+      writeLzw(gif, indices);
+      onProgress((i + 1) / count);
+      await new Promise((resolve) => setTimeout(resolve));
+    }
+    gif.byte(0x3b);
+    return { bytes: gif.result(), width: w, height: h };
+  } finally {
+    scrollers.forEach((d, i) => { d.scroll = saved.scrolls[i]; });
+    placements = saved.placements;
+  }
+}
+
+function download(blob, name) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.download = name;
+  link.href = url;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+let exporting = false;
+async function exportGif() {
+  if (!state.devices.some(canScroll)) {
+    return showToast('Nothing to scroll: use a screenshot taller than the screen, or export a PNG.');
+  }
+  if (exporting) return;
+  exporting = true;
+  const button = $('#downloadButton');
+  button.disabled = true;
+  try {
+    const { bytes, width, height } = await renderGif((p) => showToast(`Rendering GIF… ${Math.round(p * 100)}%`));
+    if (window.MOCKUP_PLUGIN) return window.MOCKUP_PLUGIN.insertBytes(bytes, width, height, `Mockup Creator · ${state.format} · scroll`);
+    download(new Blob([bytes], { type: 'image/gif' }), `mockup-creator-${state.format}-scroll-${width}x${height}.gif`);
+    showToast(`Exported GIF ${width} × ${height} px · ${(bytes.length / 1048576).toFixed(1)} MB.`);
+  } finally {
+    exporting = false;
+    button.disabled = false;
+  }
+}
+
 async function exportPng() {
+  if (state.exportType === 'gif') return exportGif();
   const out = await renderExport();
-  if (window.MOCKUP_PLUGIN) return window.MOCKUP_PLUGIN.insert(out, `mockup.lab · ${state.format}`);
+  if (window.MOCKUP_PLUGIN) return window.MOCKUP_PLUGIN.insert(out, `Mockup Creator · ${state.format}`);
   out.toBlob((blob) => {
     if (!blob) return showToast('Export failed. Try a smaller format.');
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
-    link.download = `mockuplab-${state.format}-${out.width}x${out.height}.png`;
+    link.download = `mockup-creator-${state.format}-${out.width}x${out.height}.png`;
     link.href = url;
     document.body.append(link);
     link.click();
@@ -1979,6 +2292,12 @@ async function exportPng() {
   }, 'image/png');
 }
 $('#downloadButton').addEventListener('click', exportPng);
+document.querySelectorAll('[data-export]').forEach((button) => button.addEventListener('click', () => {
+  state.exportType = button.dataset.export;
+  document.querySelectorAll('[data-export]').forEach((item) => item.classList.toggle('active', item === button));
+  if (!window.MOCKUP_PLUGIN) $('#downloadButton').innerHTML = `<span class="msr" aria-hidden="true">download</span> Export ${state.exportType.toUpperCase()}`;
+  $('#gifNote').style.display = state.exportType === 'gif' ? 'block' : 'none';
+}));
 
 render();
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(renderPreview);
@@ -1993,7 +2312,46 @@ if (document.fonts) {
 <script>
 // Loaded after app.js: adds the Figma buttons and handles messages from code.js.
 (() => {
-  document.querySelector('#downloadButton').innerHTML = '<span class="msr" aria-hidden="true">add_photo_alternate</span> Insert into Figma';
+  // "Insert into Figma" opens a small menu to choose PNG or animated GIF.
+  // The button is replaced by a copy so the app's own export listener no longer fires.
+  const oldInsert = document.querySelector('#downloadButton');
+  const insert = oldInsert.cloneNode(false);
+  insert.innerHTML = '<span class="msr" aria-hidden="true">add_photo_alternate</span> Insert into Figma <span class="msr caret" aria-hidden="true">expand_more</span>';
+  insert.setAttribute('aria-haspopup', 'menu');
+  oldInsert.replaceWith(insert);
+
+  const menu = document.createElement('div');
+  menu.className = 'insert-menu';
+  menu.setAttribute('role', 'menu');
+  menu.hidden = true;
+  menu.innerHTML = `
+    <button type="button" role="menuitem" data-type="png"><span class="msr" aria-hidden="true">image</span><span><strong>PNG</strong><small>Still image, 2× resolution</small></span></button>
+    <button type="button" role="menuitem" data-type="gif"><span class="msr" aria-hidden="true">animation</span><span><strong>GIF</strong><small class="gif-hint">Animated auto scroll</small></span></button>`;
+  document.body.append(menu);
+
+  const closeMenu = () => { menu.hidden = true; insert.setAttribute('aria-expanded', 'false'); };
+  insert.addEventListener('click', (event) => {
+    event.stopPropagation();
+    if (!menu.hidden) return closeMenu();
+    const canAnimate = state.devices.some(canScroll);
+    const gifItem = menu.querySelector('[data-type="gif"]');
+    gifItem.disabled = !canAnimate;
+    menu.querySelector('.gif-hint').textContent = canAnimate ? 'Animated auto scroll' : 'Needs a frame taller than the screen';
+    const box = insert.getBoundingClientRect();
+    menu.style.top = `${box.bottom + 6}px`;
+    menu.style.right = `${window.innerWidth - box.right}px`;
+    menu.hidden = false;
+    insert.setAttribute('aria-expanded', 'true');
+  });
+  menu.addEventListener('click', (event) => {
+    const item = event.target.closest('[data-type]');
+    if (!item || item.disabled) return;
+    closeMenu();
+    state.exportType = item.dataset.type;
+    exportPng();
+  });
+  document.addEventListener('click', (event) => { if (!menu.contains(event.target)) closeMenu(); });
+  document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeMenu(); });
 
   const grab = document.createElement('button');
   grab.type = 'button';
@@ -2002,7 +2360,8 @@ if (document.fonts) {
   grab.innerHTML = '<span class="msr" aria-hidden="true">crop_free</span> <span class="grab-label">Select a frame in Figma</span>';
   document.querySelector('#dropzone').before(grab);
   document.querySelector('.drop-title').textContent = 'or drop an image file';
-  document.querySelector('.brand em').textContent = '.lab for Figma';
+  document.querySelector('.brand em').textContent = 'Creator for Figma';
+
   const label = grab.querySelector('.grab-label');
 
   const style = document.createElement('style');
@@ -2011,6 +2370,16 @@ if (document.fonts) {
     .grab-button:hover:not(:disabled) { background: var(--accent-hover); }
     .grab-button:disabled { color: var(--faint); background: var(--panel-2); box-shadow: inset 0 0 0 1px var(--line-2); cursor: default; }
     .grab-button .msr { font-size: 16px; }
+    .file-label, .file-label + .segmented-control, #gifNote { display: none !important; }
+    #downloadButton .caret { margin-left: -2px; font-size: 18px; }
+    .insert-menu { position: fixed; z-index: 40; width: 230px; padding: 4px; background: var(--panel-2); border: 1px solid var(--line-2); border-radius: 10px; box-shadow: 0 12px 32px rgba(0, 0, 0, .45); }
+    .insert-menu button { width: 100%; display: flex; align-items: center; gap: 10px; padding: 8px 10px; color: var(--text); background: transparent; border: 0; border-radius: 7px; text-align: left; }
+    .insert-menu button:hover:not(:disabled) { background: var(--hover); }
+    .insert-menu button:disabled { opacity: .45; cursor: default; }
+    .insert-menu button > span:last-child { display: grid; gap: 1px; }
+    .insert-menu strong { font-size: 12px; font-weight: 600; }
+    .insert-menu small { color: var(--muted); font-size: 11px; }
+    .insert-menu .msr { color: var(--muted); font-size: 18px; }
     .grab-label { overflow: hidden; max-width: 220px; text-overflow: ellipsis; white-space: nowrap; }
     /* Compact layout for the plugin window */
     .saved-status, .privacy-note, .preview-footer, .size-hint small, .drop-subtitle, .file-name, .upload-icon { display: none; }
@@ -2022,17 +2391,18 @@ if (document.fonts) {
     .sidebar { height: calc(100vh - 52px); overflow-y: auto; padding: 4px 16px 20px; }
     .control-section { padding: 14px 0; }
     .dropzone { padding: 9px; }
+    .size-hint { margin-top: 8px; padding: 8px 10px; }
     .preview-toolbar { padding: 10px 18px; }
     .canvas-wrap { padding: 4px 18px 18px; }
   `;
   document.head.append(style);
 
   grab.addEventListener('click', () => {
-    // Ask Figma for the frame at the width that fits the selected device best.
-    const targetWidth = parseInt(idealFor(selectedDevice()).size, 10);
+    // Ask Figma for the frame laid out at the selected device's screen width.
+    const { w: screenWidth, dpr } = idealFor(selectedDevice()).chrome;
     grab.disabled = true;
     label.textContent = 'Grabbing frame…';
-    parent.postMessage({ pluginMessage: { type: 'grab', targetWidth } }, '*');
+    parent.postMessage({ pluginMessage: { type: 'grab', screenWidth, dpr } }, '*');
   });
 
   window.addEventListener('message', (event) => {
@@ -2044,7 +2414,15 @@ if (document.fonts) {
     } else if (msg.type === 'frame') {
       grab.disabled = false;
       label.textContent = `Use frame “${msg.name}”`;
-      loadFile(new File([msg.bytes], `${msg.name}.png`, { type: 'image/png' }));
+      const device = selectedDevice();
+      loadFile(new File([msg.bytes], `${msg.name}.png`, { type: 'image/png' }), device)
+        .then(() => setFixedLayers(device, msg.top, msg.bottom))
+        .then(() => {
+          const notes = [];
+          if (msg.adapted) notes.push(`adapted to ${msg.width} px wide`);
+          if (msg.top || msg.bottom) notes.push('fixed layers kept');
+          if (notes.length) showToast(`Frame ${notes.join(', ')}. Your frame was not changed.`);
+        });
     } else if (msg.type === 'inserted') {
       showToast('Mockup dropped into your Figma page!');
     } else if (msg.type === 'error') {
