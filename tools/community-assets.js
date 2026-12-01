@@ -321,9 +321,9 @@
       backdrop(c, W, H, 'rgba(122,92,255,.2)');
       heading(c, 'Any frame, any device', 'Select a frame and click Use frame. It adapts to the device width — your frame never changes.', W / 2, 150, { size: 64, width: 1500, align: 'center' });
       const devs = await scene(1800, 780, [
-        { type: 'monitor', screen: monitor, view: { tilt: 10, pitch: 4, depth: 30 } },
-        { type: 'desktop', screen: laptop, view: { tilt: 0, pitch: 14, depth: 35 } },
-        { type: 'phone', screen: phone, view: { tilt: -20, pitch: 6, depth: 50 } }
+        { type: 'monitor', screen: monitor, view: { tilt: 16, pitch: 6, depth: 30 } },
+        { type: 'desktop', screen: laptop, view: { tilt: -8, pitch: 22, depth: 30, scale: 108 } },
+        { type: 'phone', screen: phone, view: { tilt: -22, pitch: 8, depth: 50 } }
       ]);
       c.drawImage(devs, 60, 250);
       await put('01-any-frame-any-device.png', cv);
@@ -418,6 +418,20 @@
       }
       Object.assign(state, savedBg);
       await put('06-backgrounds-and-sizes.png', cv);
+    }
+
+    // 7 · The laptop, floating on a light studio background
+    {
+      const cv = canvasOf(W, H); const c = cv.getContext('2d');
+      const bg = c.createRadialGradient(W * .55, H * .4, 0, W * .55, H * .4, W * .8);
+      bg.addColorStop(0, '#f4f4f6'); bg.addColorStop(1, '#d9dadd');
+      c.fillStyle = bg; c.fillRect(0, 0, W, H);
+      text(c, 'Studio-quality laptop', 120, 300, 64, '#11131a', 700);
+      c.font = `400 27px ${FONT}`;
+      ['Thin bezel and notch, full keyboard,', 'wide trackpad, rounded aluminium —', 'rendered in real 3D at any angle.'].forEach((line, i) => text(c, line, 120, 370 + i * 40, 27, '#5b6170', 400));
+      const devs = await scene(1080, 940, [{ type: 'desktop', screen: laptop, view: { tilt: -30, pitch: 24, depth: 30, rotation: -8, scale: 92 } }], { status: {} });
+      c.drawImage(devs, 800, 90);
+      await put('07-studio-laptop.png', cv);
     }
 
     // Demo GIF (scrolling phone)

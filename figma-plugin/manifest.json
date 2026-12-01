@@ -1,6 +1,6 @@
 {
   "name": "Mockup Creator",
-  "id": "mockup-lab-dev",
+  "id": "1709624249952754224",
   "api": "1.0.0",
   "main": "code.js",
   "ui": "ui.html",
@@ -8,6 +8,6 @@
   "documentAccess": "dynamic-page",
   "networkAccess": {
     "allowedDomains": ["https://fonts.googleapis.com", "https://fonts.gstatic.com"],
-    "reasoning": "Loads the DM Sans, Space Grotesk, JetBrains Mono and Material Symbols fonts used by the interface and the mockups."
+    "reasoning": "Loads the Inter font and the Material Symbols icon font from Google Fonts for the interface and the mockups. No user or document data is sent."
   }
 }

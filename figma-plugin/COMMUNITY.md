@@ -67,6 +67,7 @@ The plugin loads the Inter font and the Material Symbols icon font from Google F
 | `04-png-or-gif.png` | Carousel 4 | 1920 × 1080 |
 | `05-status-bar.png` | Carousel 5 | 1920 × 1080 |
 | `06-backgrounds-and-sizes.png` | Carousel 6 | 1920 × 1080 |
+| `07-studio-laptop.png` | Carousel 7 | 1920 × 1080 |
 | `demo-scroll.gif` | Carousel (animated) or social posts | 600 × 750 |
 
 The sample screens (banking app, dashboard, landing page) are fictional designs drawn for these visuals.
