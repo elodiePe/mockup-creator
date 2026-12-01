@@ -3,6 +3,15 @@
 
 figma.showUI(__html__, { width: 1040, height: 720, title: 'mockup.lab' });
 
+// Restore the window size the user chose last time.
+let windowSize = { width: 1040, height: 720 };
+figma.clientStorage.getAsync('windowSize').then((saved) => {
+  if (saved && saved.width && saved.height) {
+    windowSize = saved;
+    figma.ui.resize(saved.width, saved.height);
+  }
+});
+
 function postSelection() {
   const node = figma.currentPage.selection[0];
   figma.ui.postMessage({ type: 'selection', name: node ? node.name : null });
@@ -13,6 +22,11 @@ postSelection();
 figma.ui.onmessage = async (msg) => {
   if (msg.type === 'ready') {
     postSelection();
+  } else if (msg.type === 'resize') {
+    windowSize = { width: Math.max(720, Math.min(2400, msg.width)), height: Math.max(500, Math.min(1600, msg.height)) };
+    figma.ui.resize(windowSize.width, windowSize.height);
+  } else if (msg.type === 'resized') {
+    figma.clientStorage.setAsync('windowSize', windowSize);
   } else if (msg.type === 'grab') {
     const node = figma.currentPage.selection[0];
     if (!node || !('exportAsync' in node)) {

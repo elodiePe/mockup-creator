@@ -84,3 +84,7 @@ The `figma-plugin/` folder turns mockup.lab into a Figma plugin with the same ed
 ```powershell
 node figma-plugin/build.mjs
 ```
+
+## Credits
+
+© 2026 · Made by Elodie Perring

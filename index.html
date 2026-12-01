@@ -15,43 +15,39 @@
           <span>mockup<em>.lab</em></span>
         </a>
         <div class="topbar-actions">
-          <span class="saved-status"><span class="status-dot"></span> 100% private · runs in your browser</span>
-          <button class="ghost-button" id="surpriseButton" title="Randomize the vibe"><span class="msr" aria-hidden="true">casino</span> Surprise me</button>
+          <span class="saved-status"><span class="status-dot"></span> Processed locally</span>
+          <button class="ghost-button" id="surpriseButton" title="Random angles and background"><span class="msr" aria-hidden="true">shuffle</span> Randomize</button>
           <button class="ghost-button" id="resetButton">Reset</button>
-          <button class="download-button" id="downloadButton"><span class="msr" aria-hidden="true">rocket_launch</span> Launch PNG</button>
+          <button class="download-button" id="downloadButton"><span class="msr" aria-hidden="true">download</span> Export PNG</button>
         </div>
       </header>
 
       <main class="workspace">
         <aside class="sidebar">
-          <div class="eyebrow">// mockup lab v2</div>
-          <h1>Beam your pixels <br /><em>into orbit.</em></h1>
-          <p class="intro">Drop a screenshot, pick a gadget, bend reality a little. Fresh mockups in seconds, zero spaceships required.</p>
-
           <section class="control-section upload-section">
-            <div class="section-heading"><span>01</span><strong>Gadgets &amp; screens</strong></div>
+            <div class="section-heading"><span>01</span><strong>Devices</strong></div>
             <div class="device-list" id="deviceList"></div>
             <div class="add-device-row">
               <button class="add-device-button" id="addPhoneButton"><span class="msr" aria-hidden="true">smartphone</span> Phone</button>
               <button class="add-device-button" id="addDesktopButton"><span class="msr" aria-hidden="true">laptop_mac</span> Laptop</button>
-              <button class="add-device-button" id="addMonitorButton"><span class="msr" aria-hidden="true">desktop_mac</span> Big screen</button>
+              <button class="add-device-button" id="addMonitorButton"><span class="msr" aria-hidden="true">desktop_mac</span> Monitor</button>
             </div>
             <label class="dropzone" id="dropzone" for="fileInput">
               <input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" />
               <span class="upload-icon msr" aria-hidden="true">upload</span>
-              <span class="drop-title">Feed the selected gadget</span>
-              <span class="drop-subtitle">drop a file or <u>browse your stash</u></span>
+              <span class="drop-title">Drop a screenshot</span>
+              <span class="drop-subtitle">or <u>browse files</u></span>
               <span class="file-name" id="fileName">PNG, JPG, WebP or GIF · max 20 MB</span>
             </label>
             <div class="size-hint" id="sizeHint"></div>
           </section>
 
           <section class="control-section">
-            <div class="section-heading"><span>02</span><strong>Gadget type</strong></div>
+            <div class="section-heading"><span>02</span><strong>Device type</strong></div>
             <div class="segmented-control" role="group" aria-label="Device frame">
               <button class="segment active" data-device="phone">Phone</button>
               <button class="segment" data-device="desktop">Laptop</button>
-              <button class="segment" data-device="monitor">Big screen</button>
+              <button class="segment" data-device="monitor">Monitor</button>
             </div>
             <div class="orientation-row" id="orientationRow">
               <div class="mini-label">Orientation</div>
@@ -76,7 +72,7 @@
                 <span class="swatch transparent-swatch"></span><span>Transparent</span><span class="option-check msr" aria-hidden="true">check</span>
               </button>
               <button class="background-option" data-background="image">
-                <span class="swatch image-swatch msr" aria-hidden="true">image</span><span>Personal image</span><span class="option-check msr" aria-hidden="true">check</span>
+                <span class="swatch image-swatch msr" aria-hidden="true">image</span><span>Image</span><span class="option-check msr" aria-hidden="true">check</span>
               </button>
             </div>
             <label class="background-upload" id="backgroundUpload" for="backgroundInput">
@@ -94,26 +90,26 @@
           </section>
 
           <section class="control-section tuning-section">
-            <div class="section-heading"><span>04</span><strong>Bend reality</strong></div>
+            <div class="section-heading"><span>04</span><strong>3D view</strong></div>
             <div class="view-presets" role="group" aria-label="3D view presets">
               <button type="button" data-view="flat"><span class="msr" aria-hidden="true">crop_portrait</span> Flat</button>
               <button type="button" data-view="left"><span class="msr" aria-hidden="true">rotate_left</span> Left</button>
               <button type="button" data-view="right"><span class="msr" aria-hidden="true">rotate_right</span> Right</button>
-              <button type="button" data-view="back"><span class="msr" aria-hidden="true">airline_seat_flat</span> Lay back</button>
+              <button type="button" data-view="back"><span class="msr" aria-hidden="true">airline_seat_flat</span> Top</button>
               <button type="button" data-view="hero"><span class="msr" aria-hidden="true">auto_awesome</span> Hero</button>
             </div>
             <details class="advanced">
-              <summary>Fine-tune depth, angles, size &amp; position</summary>
+              <summary>Advanced</summary>
               <label class="range-row">
                 <span>Depth <output id="depthValue">0</output></span>
                 <input id="depthRange" type="range" min="0" max="100" value="0" />
               </label>
               <label class="range-row">
-                <span>Turn left / right <output id="tiltValue">0°</output></span>
+                <span>Turn <output id="tiltValue">0°</output></span>
                 <input id="tiltRange" type="range" min="-60" max="60" value="0" />
               </label>
               <label class="range-row">
-                <span>Tilt back / forward <output id="pitchValue">0°</output></span>
+                <span>Tilt <output id="pitchValue">0°</output></span>
                 <input id="pitchRange" type="range" min="-50" max="50" value="0" />
               </label>
               <label class="range-row">
@@ -125,7 +121,7 @@
                 <input id="scaleRange" type="range" min="40" max="150" value="100" />
               </label>
               <label class="range-row">
-                <span>Spin <output id="rotationValue">0°</output></span>
+                <span>Rotation <output id="rotationValue">0°</output></span>
                 <input id="rotationRange" type="range" min="-30" max="30" value="0" />
               </label>
               <label class="range-row">
@@ -144,7 +140,7 @@
               <label class="switch"><input type="checkbox" id="statusToggle" checked /><span></span></label>
             </div>
             <details class="advanced" id="statusFields">
-              <summary>Time, battery &amp; colors</summary>
+              <summary>Time, battery and color</summary>
               <label class="range-row time-row">
                 <span>Time</span>
                 <input id="statusTime" type="time" value="09:41" />
@@ -166,7 +162,7 @@
           </section>
 
           <section class="control-section format-section">
-            <div class="section-heading"><span>06</span><strong>Export format</strong></div>
+            <div class="section-heading"><span>06</span><strong>Export size</strong></div>
             <div class="format-options" role="group" aria-label="Export format">
               <button class="format-option" data-format="square"><strong>1:1</strong><small>Square</small></button>
               <button class="format-option active" data-format="portrait"><strong>4:5</strong><small>Portrait</small></button>
@@ -175,13 +171,15 @@
             </div>
           </section>
 
-          <p class="privacy-note"><span class="msr" aria-hidden="true">lock</span> Your images never leave your browser. Not even for snacks.</p>
+          <p class="privacy-note"><span class="msr" aria-hidden="true">lock</span> Images are processed locally and never uploaded.</p>
+          <p class="credit">© 2026 · Made by Elodie Perring</p>
         </aside>
+        <div class="sidebar-resizer" id="sidebarResizer" role="separator" aria-orientation="vertical" aria-label="Resize settings panel" title="Drag to resize · double-click to reset"></div>
 
         <section class="preview-area">
           <div class="preview-toolbar">
             <div>
-              <span class="preview-label"><span class="msr" aria-hidden="true">fiber_manual_record</span> Live preview</span>
+              <span class="preview-label">Preview</span>
               <span class="preview-size" id="previewSize">1 device · 1200 × 1500 px</span>
             </div>
             <button class="icon-button" id="fullscreenButton" title="Open preview fullscreen" aria-label="Open preview fullscreen"><span class="msr" aria-hidden="true">fullscreen</span></button>
@@ -190,7 +188,7 @@
             <canvas class="preview-canvas" id="previewCanvas" aria-label="Mockup preview"></canvas>
           </div>
           <div class="preview-footer">
-            <span><span class="kbd">Tip</span> Drag a gadget to move it · drop a screenshot onto it</span>
+            <span>Drag a device to reposition it. Drop an image onto a device to replace its screen.</span>
             <span id="imageDimensions"></span>
           </div>
         </section>

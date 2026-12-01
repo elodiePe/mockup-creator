@@ -17,7 +17,7 @@ const LAPTOP = { w: 1000, h: 561 };
 const MONITOR = { w: 1000, h: 796 };
 const NATURAL = { phone: PHONE, desktop: LAPTOP, monitor: MONITOR };
 const EDGE = { phone: [74, 77, 83], desktop: [178, 181, 186], monitor: [172, 175, 180] };
-const LABELS = { phone: 'Phone', desktop: 'Laptop', monitor: 'Big screen' };
+const LABELS = { phone: 'Phone', desktop: 'Laptop', monitor: 'Monitor' };
 const GRADIENTS = [
   { name: 'Sunset', stops: ['#ffe8dc', '#f49a7b'] },
   { name: 'Aurora', stops: ['#a7ffeb', '#5b8def', '#9b5cff'] },
@@ -125,10 +125,10 @@ function drawPlaceholder(c, x, y, w, h, dark, label) {
   c.fillStyle = dark ? 'rgba(255,255,255,.7)' : 'rgba(23,33,43,.55)';
   c.textAlign = 'center';
   c.textBaseline = 'middle';
-  c.font = `500 ${Math.round(Math.min(w, h) * .075)}px 'DM Sans', sans-serif`;
+  c.font = `500 ${Math.round(Math.min(w, h) * .075)}px 'Inter', sans-serif`;
   if (iconsReady) drawSymbol(c, 'add_photo_alternate', x + w / 2, y + h / 2 - h * .04, Math.min(w, h) * .14);
   else c.fillText('+', x + w / 2, y + h / 2 - h * .04);
-  c.font = `500 ${Math.round(Math.min(w, h) * .05)}px 'DM Sans', sans-serif`;
+  c.font = `500 ${Math.round(Math.min(w, h) * .05)}px 'Inter', sans-serif`;
   c.fillText('Upload a screenshot', x + w / 2, y + h / 2 + h * .05);
 }
 
@@ -474,10 +474,10 @@ function drawTriangle(c, img, res, s, d, grow) {
   c.clip();
   c.transform(a, b, cc, dd, x0 - a * u0 - cc * v0, y0 - b * u0 - dd * v0);
   c.scale(1 / res, 1 / res);
-  const minU = Math.max(0, Math.floor(Math.min(u0, u1, u2) * res) - 2);
-  const minV = Math.max(0, Math.floor(Math.min(v0, v1, v2) * res) - 2);
-  const maxU = Math.min(img.width, Math.ceil(Math.max(u0, u1, u2) * res) + 2);
-  const maxV = Math.min(img.height, Math.ceil(Math.max(v0, v1, v2) * res) + 2);
+  const minU = Math.max(0, Math.floor(Math.min(u0, u1, u2) * res) - 8);
+  const minV = Math.max(0, Math.floor(Math.min(v0, v1, v2) * res) - 8);
+  const maxU = Math.min(img.width, Math.ceil(Math.max(u0, u1, u2) * res) + 8);
+  const maxV = Math.min(img.height, Math.ceil(Math.max(v0, v1, v2) * res) + 8);
   if (maxU > minU && maxV > minV) c.drawImage(img, minU, minV, maxU - minU, maxV - minV, minU, minV, maxU - minU, maxV - minV);
   c.restore();
 }
@@ -546,22 +546,10 @@ function drawDevice3D(c, p, k, preview) {
     c.drawImage(tex, -w / 2, -h / 2, w, h);
   } else {
     const n = preview ? 12 : 30;
-    const grow = .9 / (p.scale * k);
-    const grid = [];
-    for (let j = 0; j <= n; j++) {
-      grid.push([]);
-      for (let i = 0; i <= n; i++) {
-        const x = w * i / n, y = h * j / n;
-        grid[j].push({ s: [x, y], d: proj.project(x, y, 0) });
-      }
-    }
-    for (let j = 0; j < n; j++) {
-      for (let i = 0; i < n; i++) {
-        const q = [grid[j][i], grid[j][i + 1], grid[j + 1][i + 1], grid[j + 1][i]];
-        drawTriangle(c, tex, res, [q[0].s, q[1].s, q[2].s], [q[0].d, q[1].d, q[2].d], grow);
-        drawTriangle(c, tex, res, [q[0].s, q[2].s, q[3].s], [q[0].d, q[2].d, q[3].d], grow);
-      }
-    }
+    const grow = 1.8 / (p.scale * k);
+    const toScreen = (x, y) => proj.project(x, y, 0);
+    warpMesh(c, tex, res, toScreen, [0, 0, w, h], 3, 3, grow * 1.5);
+    warpMesh(c, tex, res, toScreen, [0, 0, w, h], n, n, grow);
     // Light falloff on the front: faces turned away from the light get a little darker.
     const nf = proj.rotate(0, 0, -1);
     const lit = Math.max(0, nf[0] * LIGHT[0] + nf[1] * LIGHT[1] + nf[2] * LIGHT[2]);
@@ -625,28 +613,35 @@ function flatFace(space, pts, n, rgb) {
 }
 
 // A rectangle of a texture, mapped onto a 3D surface through `map(u, v)`.
+// Warps a rectangle of a texture through `toScreen(u, v)` with a grid of affine triangles.
+function warpMesh(c, tex, res, toScreen, [u0, v0, u1, v1], cols, rows, grow) {
+  const grid = [];
+  for (let j = 0; j <= rows; j++) {
+    const row = [];
+    for (let i = 0; i <= cols; i++) {
+      const u = u0 + (u1 - u0) * i / cols, v = v0 + (v1 - v0) * j / rows;
+      row.push({ s: [u, v], d: toScreen(u, v) });
+    }
+    grid.push(row);
+  }
+  for (let j = 0; j < rows; j++) {
+    for (let i = 0; i < cols; i++) {
+      const q = [grid[j][i], grid[j][i + 1], grid[j + 1][i + 1], grid[j + 1][i]];
+      drawTriangle(c, tex, res, [q[0].s, q[1].s, q[2].s], [q[0].d, q[1].d, q[2].d], grow);
+      drawTriangle(c, tex, res, [q[0].s, q[2].s, q[3].s], [q[0].d, q[2].d, q[3].d], grow);
+    }
+  }
+}
+
 function texFace(space, tex, res, rect, map, n, cols, rows, grow, outline) {
   const [u0, v0, u1, v1] = rect;
   const corners = [[u0, v0], [u1, v0], [u1, v1], [u0, v1]].map(([u, v]) => map(u, v));
   return {
     pts: corners, n,
     paint(c) {
-      const grid = [];
-      for (let j = 0; j <= rows; j++) {
-        const row = [];
-        for (let i = 0; i <= cols; i++) {
-          const u = u0 + (u1 - u0) * i / cols, v = v0 + (v1 - v0) * j / rows;
-          row.push({ s: [u, v], d: space.project(map(u, v)) });
-        }
-        grid.push(row);
-      }
-      for (let j = 0; j < rows; j++) {
-        for (let i = 0; i < cols; i++) {
-          const q = [grid[j][i], grid[j][i + 1], grid[j + 1][i + 1], grid[j + 1][i]];
-          drawTriangle(c, tex, res, [q[0].s, q[1].s, q[2].s], [q[0].d, q[1].d, q[2].d], grow);
-          drawTriangle(c, tex, res, [q[0].s, q[2].s, q[3].s], [q[0].d, q[2].d, q[3].d], grow);
-        }
-      }
+      // A coarse pass first, so any hairline gap between the fine triangles shows the same image.
+      warpMesh(c, tex, res, (u, v) => space.project(map(u, v)), rect, Math.min(cols, 3), Math.min(rows, 3), grow * 1.5);
+      warpMesh(c, tex, res, (u, v) => space.project(map(u, v)), rect, cols, rows, grow);
       const shade = Math.max(0, .78 - space.light(n)) * .12;
       if (shade > .01) {
         c.fillStyle = `rgba(0,0,0,${shade.toFixed(3)})`;
@@ -771,7 +766,8 @@ function deckTexture(res) {
 function drawLaptop3D(c, p, k, preview) {
   const d = p.device;
   const lean = 12 * Math.PI / 180, cosL = Math.cos(lean), sinL = Math.sin(lean);
-  const LH = 535, LT = 8, BW = DECK.w, BD = DECK.d, BT = 26;
+  // The Depth slider sets how thick the lid and the base are.
+  const LH = 535, LT = 4 + d.depth * .05, BW = DECK.w, BD = DECK.d, BT = 14 + d.depth * .16;
   const res = Math.min(p.scale * k * 1.25, 4096 / LAPTOP.w);
   const tex = frontTexture(d, LAPTOP.w, LAPTOP.h, res, preview);
   const deck = deckTexture(res);
@@ -784,7 +780,7 @@ function drawLaptop3D(c, p, k, preview) {
   const nLid = [0, -sinL, -cosL];
   const silver = EDGE.desktop;
   const n = preview ? 12 : 30;
-  const grow = .9 / (p.scale * k);
+  const grow = 1.8 / (p.scale * k);
   const lidOutline = roundRectPoints(80, 0, 840, LH, [26, 26, 0, 0]);
   const deckOutline = roundRectPoints(0, 0, BW, BD, [0, 0, 26, 26]).map(([u, v]) => [u - BW / 2, 0, -v]);
   const box = { l: -BW / 2, r: BW / 2 };
@@ -806,7 +802,7 @@ function drawLaptop3D(c, p, k, preview) {
 
 function drawMonitor3D(c, p, k, preview) {
   const d = p.device;
-  const PT = 16, NT = 12;
+  const PT = 8 + d.depth * .25, NT = 12; // panel thickness follows the Depth slider
   const res = Math.min(p.scale * k * 1.25, 4096 / MONITOR.w);
   const tex = frontTexture(d, MONITOR.w, MONITOR.h, res, preview);
   const space = makeSpace(d, 1000, [0, 398, 70]);
@@ -814,7 +810,7 @@ function drawMonitor3D(c, p, k, preview) {
   const outline = roundRectPoints(0, 0, 1000, 640, [20, 20, 14, 14]);
   const silver = EDGE.monitor;
   const n = preview ? 12 : 30;
-  const grow = .9 / (p.scale * k);
+  const grow = 1.8 / (p.scale * k);
   const footY = 776, FT = 20, fz0 = -30, fz1 = 230, fh = 170;
   // The neck leans back from behind the panel down to the foot.
   const neckFront = [[-70, 540, PT], [70, 540, PT], [85, footY, 170], [-85, footY, 170]];
@@ -857,6 +853,12 @@ function barLight(device) {
   return device.barLight ?? device.type !== 'phone';
 }
 
+function toHex(color) {
+  const rgb = color.match(/\d+/g);
+  if (!color.startsWith('rgb') || !rgb) return color;
+  return `#${rgb.slice(0, 3).map((v) => Number(v).toString(16).padStart(2, '0')).join('')}`;
+}
+
 function bandColor(device) {
   return state.status.autoBg ? (device.barColor || '#000000') : state.status.bg;
 }
@@ -881,7 +883,7 @@ function idealFor(device) {
   const ratio = sw / (sh - bandHeight(device));
   const [lw, dpr] = logical[key];
   const lh = Math.round(lw / ratio);
-  return { ratio, size: `${lw * dpr} × ${lh * dpr} px`, chrome: `${lw} × ${lh} · DPR ${dpr}` };
+  return { ratio, size: `${lw * dpr} × ${lh * dpr} px`, chrome: { w: lw, h: lh, dpr } };
 }
 
 /* ---------- Status bar ---------- */
@@ -973,7 +975,7 @@ function drawStatusBar(c, mode, device, x, y, w) {
   c.textBaseline = 'middle';
   if (mode === 'phone') {
     const cy = y + 17;
-    c.font = "700 13px 'DM Sans', sans-serif";
+    c.font = "700 13px 'Inter', sans-serif";
     c.textAlign = 'left';
     c.fillText(`${hh || 0}:${minutes}`, x + 22, cy + .5);
     for (let i = 0; i < Math.min(s.notifs, 1); i++) drawNotifIcon(c, 0, x + 59, cy, 9);
@@ -992,18 +994,18 @@ function drawStatusBar(c, mode, device, x, y, w) {
     }
     c.fillStyle = color;
     const cy = y + h / 2 + .5;
-    c.font = `500 ${11.5 * u}px 'DM Sans', sans-serif`;
+    c.font = `500 ${11.5 * u}px 'Inter', sans-serif`;
     c.textAlign = 'left';
     let left = x + 16 * u;
     ['Finder', 'File', 'Edit', 'View', 'Go', 'Window', 'Help'].forEach((item, i) => {
-      c.font = `${i === 0 ? 700 : 500} ${11.5 * u}px 'DM Sans', sans-serif`;
+      c.font = `${i === 0 ? 700 : 500} ${11.5 * u}px 'Inter', sans-serif`;
       c.fillText(item, left, cy);
       left += c.measureText(item).width + 16 * u;
     });
     const day = new Date().toLocaleDateString('en-US', { weekday: 'short' });
     const h12 = ((hh || 0) % 12) || 12;
     const clock = `${day} ${h12}:${minutes} ${(hh || 0) >= 12 ? 'PM' : 'AM'}`;
-    c.font = `500 ${11.5 * u}px 'DM Sans', sans-serif`;
+    c.font = `500 ${11.5 * u}px 'Inter', sans-serif`;
     c.textAlign = 'right';
     let right = x + w - 14 * u;
     c.fillText(clock, right, cy);
@@ -1125,7 +1127,7 @@ function drawScene(c, width, height, k, preview) {
     if (preview && state.devices.length > 1 && d.id === state.selectedId) {
       c.setLineDash([10 / p.scale, 8 / p.scale]);
       c.lineWidth = 2 / p.scale;
-      c.strokeStyle = 'rgba(0, 240, 200, .95)';
+      c.strokeStyle = 'rgba(76, 130, 255, .95)';
       c.beginPath();
       quad.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
       c.closePath();
@@ -1237,8 +1239,9 @@ function syncControls() {
   $('#statusFields').classList.toggle('off', !st.on);
   $('#statusTime').value = st.time;
   $('#statusBgAuto').checked = st.autoBg;
-  $('#statusBg').value = st.bg;
-  $('#statusBg').disabled = st.autoBg;
+  // While matching the screenshot, the picker shows the color it picked; choosing a color switches to it.
+  $('#statusBg').value = st.autoBg ? toHex(bandColor(device)) : st.bg;
+  $('#statusBg').classList.toggle('auto', st.autoBg);
   $('#batteryRange').value = st.battery;
   $('#notifRange').value = st.notifs;
   $('#batteryValue').textContent = `${st.battery}%`;
@@ -1249,8 +1252,14 @@ function syncControls() {
   $('#positionYValue').textContent = `${y}%`;
   $('#fileName').textContent = device.fileName || 'PNG, JPG, WebP or GIF · max 20 MB';
   const ideal = idealFor(device);
-  $('#sizeHint').innerHTML = `<strong>Ideal size for this ${LABELS[device.type].toLowerCase()}</strong><span>${ideal.size}</span><small>In Chrome DevTools (Ctrl+Shift+M, Responsive), set <b>${ideal.chrome}</b>, then ⋮ → Capture screenshot.${bandHeight(device) ? ' Capture the page only: the status bar gets its own background above it.' : ''} Other sizes are centered and cropped.</small>`;
   const off = device.image && Math.abs(device.image.naturalWidth / device.image.naturalHeight / ideal.ratio - 1) > .03;
+  const fit = !device.image ? '' : off
+    ? '<em class="hint-fit warn"><span class="msr">crop</span>Will be cropped</em>'
+    : '<em class="hint-fit"><span class="msr">check_circle</span>Perfect fit</em>';
+  $('#sizeHint').innerHTML = `<div class="hint-top"><strong>Screenshot size</strong>${fit}</div>`
+    + `<b class="hint-size">${ideal.size}</b>`
+    + `<small><span class="msr">devices</span>Chrome DevTools: <b>${ideal.chrome.w} × ${ideal.chrome.h}</b> at DPR <b>${ideal.chrome.dpr}</b></small>`;
+  $('#sizeHint').title = 'In Chrome press F12, then Ctrl+Shift+M. Set this width, height and DPR, then pick "Capture screenshot" in the device toolbar menu.';
   $('#sizeHint').classList.toggle('warn', Boolean(off));
   $('#imageDimensions').textContent = device.image ? `${device.image.naturalWidth} × ${device.image.naturalHeight} px${off ? ' · will be cropped' : ' · perfect fit'}` : '';
   $('#previewSize').textContent = `${state.devices.length} device${state.devices.length === 1 ? '' : 's'} · ${formats[state.format].label}`;
@@ -1274,7 +1283,7 @@ function addDevice(type) {
   state.devices.push(device);
   state.selectedId = device.id;
   render();
-  showToast(`${LABELS[type]} beamed in. Feed it a screenshot!`);
+  showToast(`${LABELS[type]} added.`);
 }
 
 async function loadFile(file, device = selectedDevice()) {
@@ -1289,7 +1298,7 @@ async function loadFile(file, device = selectedDevice()) {
   device.fileName = file.name;
   state.selectedId = device.id;
   render();
-  showToast('Pixels received. Looking sharp!');
+  showToast('Screenshot added.');
 }
 
 fileInput.addEventListener('change', (event) => { loadFile(event.target.files[0]); event.target.value = ''; });
@@ -1300,7 +1309,11 @@ $('#addPhoneButton').addEventListener('click', () => addDevice('phone'));
 $('#addDesktopButton').addEventListener('click', () => addDevice('desktop'));
 $('#statusToggle').addEventListener('change', (event) => { state.status.on = event.target.checked; redraw(); });
 $('#statusBgAuto').addEventListener('change', (event) => { state.status.autoBg = event.target.checked; redraw(); });
-$('#statusBg').addEventListener('input', (event) => { state.status.bg = event.target.value; redraw(); });
+$('#statusBg').addEventListener('input', (event) => {
+  state.status.bg = event.target.value;
+  state.status.autoBg = false;
+  redraw();
+});
 $('#statusTime').addEventListener('input', (event) => { if (event.target.value) { state.status.time = event.target.value; redraw(); } });
 $('#batteryRange').addEventListener('input', (event) => { state.status.battery = Number(event.target.value); redraw(); });
 $('#notifRange').addEventListener('input', (event) => { state.status.notifs = Number(event.target.value); redraw(); });
@@ -1340,7 +1353,7 @@ $('#surpriseButton').addEventListener('click', () => {
     device.depth = Math.round(25 + Math.random() * 45);
   });
   render();
-  showToast(['Boom! Fresh vibes.', 'Gravity is optional.', 'Chaos, but make it pretty.', 'Plot twist!'][Math.floor(Math.random() * 4)]);
+  showToast('Random view applied.');
 });
 
 document.querySelectorAll('.segment').forEach((button) => button.addEventListener('click', () => {
@@ -1376,7 +1389,7 @@ backgroundInput.addEventListener('change', async (event) => {
   state.background = 'image';
   document.querySelectorAll('.background-option').forEach((item) => item.classList.toggle('active', item.dataset.background === 'image'));
   render();
-  showToast('Personal background added.');
+  showToast('Background image added.');
 });
 
 [['#depthRange', 'depth'], ['#tiltRange', 'tilt'], ['#pitchRange', 'pitch'], ['#perspRange', 'persp'], ['#scaleRange', 'scale'], ['#rotationRange', 'rotation'], ['#positionXRange', 'x'], ['#positionYRange', 'y']].forEach(([selector, key]) => {
@@ -1400,7 +1413,7 @@ $('#resetButton').addEventListener('click', () => {
   document.querySelectorAll('.background-option').forEach((item) => item.classList.toggle('active', item.dataset.background === 'gradient'));
   document.querySelectorAll('.format-option').forEach((item) => item.classList.toggle('active', item.dataset.format === 'portrait'));
   render();
-  showToast('Back to a clean slate.');
+  showToast('Reset to defaults.');
 });
 
 $('#fullscreenButton').addEventListener('click', () => {
@@ -1408,6 +1421,37 @@ $('#fullscreenButton').addEventListener('click', () => {
   else if (canvasWrap.requestFullscreen) canvasWrap.requestFullscreen();
 });
 document.addEventListener('fullscreenchange', () => { fitCanvas(); renderPreview(); });
+// Settings panel width: drag the divider, double-click to reset. Remembered per browser.
+(() => {
+  const resizer = $('#sidebarResizer');
+  const root = document.documentElement;
+  const setWidth = (px) => root.style.setProperty('--sidebar-w', `${Math.round(Math.max(240, Math.min(560, px)))}px`);
+  try {
+    const saved = Number(localStorage.getItem('mockuplab.sidebar'));
+    if (saved) setWidth(saved);
+  } catch {}
+  resizer.addEventListener('pointerdown', (event) => {
+    try { resizer.setPointerCapture(event.pointerId); } catch {}
+    resizer.classList.add('dragging');
+    document.body.classList.add('resizing');
+  });
+  resizer.addEventListener('pointermove', (event) => {
+    if (resizer.classList.contains('dragging')) setWidth(event.clientX);
+  });
+  const stop = () => {
+    if (!resizer.classList.contains('dragging')) return;
+    resizer.classList.remove('dragging');
+    document.body.classList.remove('resizing');
+    try { localStorage.setItem('mockuplab.sidebar', parseInt(getComputedStyle(root).getPropertyValue('--sidebar-w'), 10)); } catch {}
+  };
+  resizer.addEventListener('pointerup', stop);
+  resizer.addEventListener('pointercancel', stop);
+  resizer.addEventListener('dblclick', () => {
+    root.style.removeProperty('--sidebar-w');
+    try { localStorage.removeItem('mockuplab.sidebar'); } catch {}
+  });
+})();
+
 new ResizeObserver(() => {
   if (document.fullscreenElement) return;
   fitCanvas();
@@ -1497,7 +1541,7 @@ async function exportPng() {
     link.click();
     link.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 2000);
-    showToast(`Launched! ${out.width} × ${out.height} px.`);
+    showToast(`Exported ${out.width} × ${out.height} px.`);
   }, 'image/png');
 }
 $('#downloadButton').addEventListener('click', exportPng);

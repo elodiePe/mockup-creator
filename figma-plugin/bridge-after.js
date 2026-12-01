@@ -9,27 +9,28 @@
   grab.innerHTML = '<span class="msr" aria-hidden="true">crop_free</span> <span class="grab-label">Select a frame in Figma</span>';
   document.querySelector('#dropzone').before(grab);
   document.querySelector('.drop-title').textContent = 'or drop an image file';
+  document.querySelector('.brand em').textContent = '.lab for Figma';
   const label = grab.querySelector('.grab-label');
 
   const style = document.createElement('style');
   style.textContent = `
-    .grab-button { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 10px; padding: 12px; color: #07060f; background: linear-gradient(135deg, var(--cyan), var(--violet)); border: 0; border-radius: 12px; font-weight: 700; font-size: 12px; box-shadow: 0 0 18px rgba(0, 240, 200, .35); transition: .2s; }
-    .grab-button:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 0 26px rgba(0, 240, 200, .6); }
-    .grab-button:disabled { color: var(--muted); background: rgba(255, 255, 255, .06); box-shadow: none; cursor: default; }
+    .grab-button { width: 100%; height: 34px; display: flex; align-items: center; justify-content: center; gap: 6px; margin-bottom: 8px; color: #fff; background: var(--accent); border: 0; border-radius: var(--radius); font-weight: 600; font-size: 12px; transition: background .15s; }
+    .grab-button:hover:not(:disabled) { background: var(--accent-hover); }
+    .grab-button:disabled { color: var(--faint); background: var(--panel-2); box-shadow: inset 0 0 0 1px var(--line-2); cursor: default; }
+    .grab-button .msr { font-size: 16px; }
     .grab-label { overflow: hidden; max-width: 220px; text-overflow: ellipsis; white-space: nowrap; }
     /* Compact layout for the plugin window */
-    .eyebrow, .sidebar h1, .intro, .privacy-note, .saved-status, .preview-footer, .size-hint small, .drop-subtitle, .file-name { display: none; }
-    .topbar { height: 54px; padding: 0 18px; }
-    .workspace { grid-template-columns: 300px 1fr; min-height: 0; height: calc(100vh - 54px); }
-    .sidebar { height: calc(100vh - 54px); overflow-y: auto; padding: 16px 18px 24px; }
+    .saved-status, .privacy-note, .preview-footer, .size-hint small, .drop-subtitle, .file-name, .upload-icon { display: none; }
+    :root { --sidebar-w: 290px; }
+    .workspace { min-height: 0; height: calc(100vh - 52px); }
+    .resize-grip { position: fixed; right: 0; bottom: 0; z-index: 30; width: 16px; height: 16px; display: grid; place-items: center; color: var(--faint); cursor: nwse-resize; touch-action: none; }
+    .resize-grip:hover { color: var(--text); }
+    .resize-grip .msr { font-size: 14px; transform: rotate(-45deg); }
+    .sidebar { height: calc(100vh - 52px); overflow-y: auto; padding: 4px 16px 20px; }
     .control-section { padding: 14px 0; }
-    .upload-section { border-top: 0; padding-top: 0; }
-    .dropzone { min-height: 0; padding: 10px; flex-direction: row; gap: 8px; }
-    .upload-icon { margin: 0; width: 24px; height: 24px; font-size: 16px; animation: none; }
-    .size-hint { margin-top: 8px; padding: 8px 10px; }
-    .preview-area { height: calc(100vh - 54px); }
-    .preview-toolbar { padding: 12px 18px 4px; }
-    .canvas-wrap { padding: 8px 18px 18px; }
+    .dropzone { padding: 9px; }
+    .preview-toolbar { padding: 10px 18px; }
+    .canvas-wrap { padding: 4px 18px 18px; }
   `;
   document.head.append(style);
 
@@ -58,5 +59,23 @@
       showToast(msg.message);
     }
   });
+  // Figma plugin windows have no native resize handle: drag this corner instead.
+  const grip = document.createElement('div');
+  grip.className = 'resize-grip';
+  grip.title = 'Resize window';
+  grip.innerHTML = '<span class="msr" aria-hidden="true">drag_handle</span>';
+  document.body.append(grip);
+  grip.addEventListener('pointerdown', (event) => {
+    try { grip.setPointerCapture(event.pointerId); } catch {}
+    grip.dataset.dragging = '1';
+  });
+  grip.addEventListener('pointermove', (event) => {
+    if (!grip.dataset.dragging) return;
+    parent.postMessage({ pluginMessage: { type: 'resize', width: Math.round(event.clientX + 8), height: Math.round(event.clientY + 8) } }, '*');
+  });
+  const release = () => { delete grip.dataset.dragging; parent.postMessage({ pluginMessage: { type: 'resized' } }, '*'); };
+  grip.addEventListener('pointerup', release);
+  grip.addEventListener('pointercancel', release);
+
   parent.postMessage({ pluginMessage: { type: 'ready' } }, '*');
 })();
